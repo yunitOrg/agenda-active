@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "lasttime": "2022-07-22 15:31:39",
+  "author": "yangyk",
+  "className": "agendaActive",
+  "module": [
+    {
+      "classId": "idm.component.agendaActive.text",
+      "comName": "文本",
+      "className": "IText",
+      "comType": "common",
+      "comLangue": "vue"
+    },
+    
+    {
+      "classId": "idm.component.agendaActive.ileaderagenda",
+      "comName": "领导日程",
+      "className": "ILeaderAgenda",
+      "comType": "common",
+      "comLangue": "vue"
+    }
+  ]
+}
