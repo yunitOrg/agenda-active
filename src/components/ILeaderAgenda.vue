@@ -1,112 +1,89 @@
 <template>
-  <!--
-    根目录规范(必须不能为空)：
-    idm-ctrl：控件类型 drag_container：容器，drag_container_inlieblock：行内容器，idm_module：非容器的组件
-    id：使用moduleObject.id，如果id不使用这个将会被idm-ctrl-id属性替换
-    idm-ctrl-id：组件的id，这个必须不能为空
-  -->
-  <div idm-ctrl="idm_module"
-   :id="moduleObject.id" 
-   :idm-ctrl-id="moduleObject.id"
-   class="idm-leader-agenda-outer">
-   <div class="scroll_block">
-    <AgendaHeader :moduleObject="moduleObject" :scheduleType="setting_data.scheduleType" :isPreview="isPreview" :viewModel="setting_data.viewModel" :leaderImageShow="setting_data.leaderImageShow"  @updateHeadParams="updateHeadParams" @updateSetting="updateSetting" />
-    <template v-if="setting_data.viewModel == 1">
-      <AgendaTableVertical v-if="setting_data.viewType == 1" @updateTableData="updateTableData" :propData="propData" :isPreview="isPreview" :moduleObject="moduleObject" :form_data="form_data" :setting_data="setting_data" :header_list="header_list" :data_list="data_list"></AgendaTableVertical>
-      <AgendaTableHorizontal v-else @updateTableData="updateTableData" :propData="propData" :isPreview="isPreview" :moduleObject="moduleObject" :form_data="form_data" :setting_data="setting_data" :header_list="header_list_horizontal" :data_list="data_list_horizontal"></AgendaTableHorizontal>
-    </template>
-    <template v-else>
-      <AgendaTableList @updateTableData="updateTableData" :isPreview="isPreview" :data_list_table="data_list_table" :header_list_table="header_list_table" :setting_data="setting_data"></AgendaTableList>
-    </template>
-   </div>
-   <AgendaFooter v-if="setting_data.iconDescShow === 0" :isPreview="isPreview" :setting_data="setting_data" :propData="propData"></AgendaFooter>
+  <div idm-ctrl="idm_module" :id="moduleObject.id" :idm-ctrl-id="moduleObject.id" class="ILeaderAgenda_app"> 
+    <div class="scroll_block">
+      <LeaderAgendaHeader :ref="moduleObject.id" :moduleObject="moduleObject" :propData="propData" @updateHeadParams="updateHeadParams" @exportData="exportData" >
+      </LeaderAgendaHeader>
+      <template>
+        <LeaderAgendaTable :data_list_table="data_list" :remark="remark"></LeaderAgendaTable>
+        <LeaderAgendaFooter :isPreview="isPreview" :setting_data="setting_data" :propData="propData"></LeaderAgendaFooter>
+      </template>
+    </div>
   </div>
 </template>
 
 <script>
 const mock = []
-import AgendaHeader from "../commonComponents/AgendaHeader.vue"
-import AgendaTableVertical from '@/commonComponents/AgendaTableVertical.vue'
-import AgendaTableHorizontal from '@/commonComponents/AgendaTableHorizontal.vue'
-import AgendaFooter from '@/commonComponents/AgendaFooter.vue'
-import AgendaTableList from "@/commonComponents/AgendaTableList.vue"
+import LeaderAgendaHeader from "@/commonComponents/LeaderAgendaHeader.vue"
+import LeaderAgendaTable from "@/commonComponents/LeaderAgendaTable.vue"
+import LeaderAgendaFooter from "@/commonComponents/LeaderAgendaFooter.vue"
+
 export default {
   name: 'ILeaderAgenda',
   components:{
-    AgendaHeader,
-    AgendaTableVertical,
-    AgendaTableHorizontal,
-    AgendaFooter,
-    AgendaTableList
+    LeaderAgendaHeader,
+    LeaderAgendaTable,
+    LeaderAgendaFooter
   },
   data(){
     return {
       moduleObject:{},
-      propData:this.$root.propData.compositeAttr||{},
-      form_data: {},
-      setting_data: {
-        layoutType: 'vertical',// horizontal vertical
+      propData:this.$root.propData.compositeAttr||{
+        calendarType: 'week',
+        showFilterContent: true,
       },
-      header_list: [],
+      form_data: {},
       data_list: [],
-      header_list_table: [],
-      data_list_table: [],
-      header_list_horizontal: [],
-      data_list_horizontal: [],
-      // 查看/编辑 模式
-      isPreview: true
+      remark: [],
     }
   },
   props: {
   },
   created() {
     this.moduleObject = this.$root.moduleObject;
-    this.getSettingData()
     this.initAttrToModule();
   },
   mounted() {},
   destroyed() {},
   methods:{
-    updateTableData() {
-      this.initData()
-    },
-    getSettingData(is_update_table_data) {
-      IDM.http.get('/ctrl/leaderScheduleApi/getViewConfigByPC',{
-
-      }).then((res) => {
-          if ( res.data.code == '200' ) {
-            this.setting_data = res.data.data || {};
-            // this.setting_data.viewModel = 1
-            // this.setting_data.viewType = 2
-            if ( is_update_table_data ) {
-              this.initData()
-            }
-          }
-      }).catch((err) => {
-          console.log(err)
-      })
-    },
-    /**
-     * 更新头部组件参数
-     */
     updateHeadParams(params){
       console.log('更新头部组件参数',params)
+      let form_data = params;
       this.form_data = params;
       this.initData()
-      // this.getSettingData(1)
     },
-    /**
-     * 更新设置
-     */
-    updateSetting(){
-      console.log('更新设置')
-      this.getSettingData(1)
+    exportData() {
+      this.$refs[this.moduleObject.id][`exportData_loading`] = true;
+
+      let days_arr = this.form_data.dates.split(',');
+      let startDate = days_arr[0];
+      let endDate = days_arr[days_arr.length - 1];
+      let fileName = `电子周表（${startDate}-${endDate}）.xls`;
+      IDM.http.post('/ctrl/sfzyjzxcustom/dzzbExport',{
+        startTime: startDate,
+        endTime: endDate,
+      },{
+        responseType: "blob",
+      }).then((res) => {
+        this.$refs[this.moduleObject.id][`exportData_loading`] = false;
+        const blob = new Blob([res.data]);
+        let url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.setAttribute("target", "_blank");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }).catch((err) => {
+        this.$refs[this.moduleObject.id][`exportData_loading`] = false;
+        console.log(err)
+      })
     },
     /**
      * 对属性设置进行初始化
      */
     initAttrToModule() {
-      this.initBaseAttrToModule();
       this.convertAttrToStyleObject();
       this.convertThemeListAttrToStyleObject();
     },
@@ -146,12 +123,7 @@ export default {
         );
       }
     },
-    /**
-     * 加载基本属性到组件中
-     */
-    initBaseAttrToModule() {
-      this.isPreview = IDM.url.queryString("isPreview") == 1;
-    },
+    
     /**
      * 提供父级组件调用的刷新prop数据组件
      */
@@ -250,103 +222,43 @@ export default {
      * 加载动态数据
      */
     initData(){
-      if ( this.setting_data.viewModel == 1 ) {
-        if ( this.form_data.timeViewType == 'day' ) {
-          this.getDayInitData()
-        } else {
-          this.getWeekInitData()
-        }
-      } else {
-        this.getWeekInitDataTableList()
-      }
-    },
-    getDayInitData() {
-      IDM.http.get('/ctrl/leaderScheduleApi/getDaySchedule',{
-        date: this.form_data.dates,
-        content: this.form_data.searchVal,
-        userIds: this.form_data.leaders,
-        isPreview: this.isPreview
-      }).then((res) => {
-        if ( res.data.code == '200' ) {
-          this.header_list = res.data.data.header;
-          this.data_list = res.data.data.data;
-
-          this.formatHorizontalData(res.data.data.header,res.data.data.data)
-        }
-      }).catch((err) => {
-        console.log(err)
-      })
+      this.getWeekInitData()
     },
     getWeekInitData() {
       let days_arr = this.form_data.dates.split(',');
       let startDate = days_arr[0];
       let endDate = days_arr[days_arr.length - 1];
-      IDM.http.get('/ctrl/leaderScheduleApi/getWeekSchedule',{
-        startDate: startDate,
-        endDate: endDate,
-        userIds: this.form_data.leaders,
-        content: this.form_data.searchVal
+      IDM.http.get('/ctrl/scheduleEducation/queryLeaderData',{
+        sDate: startDate,
+        eDate: endDate,
+        leaderId: this.form_data.leaderId
       }).then((res) => {
-        this.header_list = res.data.data.header;
-        this.data_list = res.data.data.data;
-
-        this.formatHorizontalData(res.data.data.header,res.data.data.data)
+        if(res.data && res.data.type == 'success') {
+          let data_list = res.data.data.leaderData;
+          data_list&&data_list.length && data_list.forEach((item) => {
+            item['am'] = [];
+            item['pm'] = [];
+            item.data && item.data.length && item.data.forEach((item1) => {
+              if( item1.rcsd == 1 ) {
+                item1.time = item1.sdate_time;
+                item.am.push(item1)
+              } else if ( item.rcsd == 2 ) {
+                item1.time = item1.sdate_time;
+                item.pm.push(item1)
+              } else {
+                item1.time = item1.defaultTime;
+                item.am.push(item1)
+                item.pm.push(item1)
+              }
+            })
+          })
+          this.data_list = data_list;
+        } else {
+          this.data_list = [];
+        }
       }).catch((err) => {
         console.log(err)
       })
-    },
-    getWeekInitDataTableList() {
-      let days_arr = this.form_data.dates.split(',');
-      let startDate = days_arr[0];
-      let endDate = days_arr[days_arr.length - 1];
-      IDM.http.get('/ctrl/leaderScheduleApi/getWeekScheduleInList',{
-        startDate: startDate,
-        endDate: endDate,
-        userIds: this.form_data.leaders,
-        content: this.form_data.searchVal
-      }).then((res) => {
-        this.header_list_table = res.data.data.header;
-        this.data_list_table = res.data.data.data;
-      }).catch((err) => {
-        console.log(err)
-      })
-    },
-    /**
-     * 格式化水平表格数据
-     */
-    formatHorizontalData(header,list){
-      this.header_list_horizontal = [
-        {
-          userId: 0,
-          userName:'时间'
-        }
-      ];
-      
-      list.forEach(item=>{
-        this.header_list_horizontal.push({
-          userId: item.userId,
-          userName: item.userName,
-          photo: item.photo,
-          sex: item.sex
-        })
-      });
-
-      this.data_list_horizontal = [];
-      header.forEach((time,index) => {
-        if(index>0){
-          const row = {
-            id: time.id,
-            name: time.name,
-            week: time.week,
-            data:{}
-          }
-           list.forEach(inner=>{
-            row.data[inner.userId] = inner.data[time.id]
-          });
-          this.data_list_horizontal.push(row)
-        }
-      })
-      console.log(this.data_list_horizontal,789)
     },
     /**
      * 通用的获取表达式匹配后的结果
@@ -433,7 +345,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.idm-leader-agenda-outer {
+.ILeaderAgenda_app {
   position: relative;
   width: 100%;
   height: 100%;
@@ -444,7 +356,7 @@ export default {
   .scroll_block{
     height: 100%;
     overflow-y: auto;
-    padding: 20px 20px 62px 20px;
+    padding: 0px 20px 32px 20px;
   }
   
 }

@@ -11,7 +11,7 @@
 import SvgIcon from '../icons/SvgIcon.vue';
 
 export default {
-    name: 'AgendaFooter',
+    name: 'LeaderAgendaFooter',
     components: {
         SvgIcon,
     },
@@ -35,15 +35,11 @@ export default {
                 },
                 {
                     color: '#FFA500',
-                    name: '变更'
+                    name: '重要'
                 },
                 {
                     color: '#E30000',
-                    name: '未发布'
-                },
-                {
-                    name: '取消',
-                    icon: 'through'
+                    name: '重复'
                 }
             ]
         }

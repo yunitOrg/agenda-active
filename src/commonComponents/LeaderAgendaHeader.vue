@@ -3,7 +3,7 @@
     <div class="agenda-header-main-top">
       <div class="top-tit">
         <span class="top-tit-icon"><svg-icon icon-class="agenda" /></span>
-        <span>{{ curYearAndMonth }}</span>
+        <span>{{ this.propData.calendarType == 'day' ? curDate : curYearAndMonth }}</span>
       </div>
       <div class="top-calendar">
         <!-- 上移 -->
@@ -11,130 +11,91 @@
           <svg-icon iconClass="rectangle_left"></svg-icon>
         </div>
         <div class="calendar-container">
-          <div class="calendar-container-day" v-if="timeViewType === 'day'">
-            <span>{{ curMonthAndDay }} ({{ curWeek }})</span>
+          <div class="calendar-container-week" v-if="weekList.length > 0 && propData.calendarType == 'week'" >
+            <span>{{ weekList[0].monthAndDay }} - {{ weekList[weekList.length - 1].monthAndDay }}</span >
+            <span v-if="propData.calendarType == 'week'">(第{{ weeksInYear }}周)</span>
           </div>
-          <div
-            class="calendar-container-week"
-            v-if="timeViewType === 'week' && weekList.length > 0"
-          >
-            <span
-              >{{ weekList[0].monthAndDay }} -
-              {{ weekList[weekList.length - 1].monthAndDay }}</span
-            >
-            <span>(第{{ weeksInYear }}周)</span>
-          </div>
+          <span class="calendar-btn" @click="curDayWeekHandle">
+            <template v-if="propData.calendarType == 'day'">
+              当天
+            </template>
+            <template v-else-if="propData.calendarType == 'month'">
+              本月
+            </template>
+          </span>
         </div>
         <!-- 下移 -->
         <div class="calendar-arrow arrow-left" @click="calendarToggle('right')">
           <svg-icon iconClass="rectangle_right"></svg-icon>
         </div>
-        <span class="calendar-btn" @click="curDayWeekHandle">{{timeViewType === 'day'?'今天':'本周'}}</span>
+        <span v-if="propData.calendarType == 'week'" class="calendar-btn" @click="curDayWeekHandle">
+          本周
+        </span>
       </div>
       <div class="top-view">
-        <span
-          :class="{ active: timeViewType === 'day' }"
-          @click="timeViewToggle('day')"
-          >日</span
-        >
-        <span
-          :class="{ active: timeViewType === 'week' }"
-          @click="timeViewToggle('week')"
-          >周</span
-        >
+        
       </div>
     </div>
-    <div class="agenda-header-main-operation">
-      <div class="operation-search">
-        <a-input ref="userNameInput" v-model="searchVal" style="width: 206px">
-          <svg-icon slot="suffix" icon-class="search" />
-        </a-input>
-        <span class="operation-btn primary" @click="hanldeSearch">检索</span>
-        <span class="operation-btn" @click="hanldeReset">重置</span>
-      </div>
-      <div class="operation-leader" v-if="viewModel == 1">
-        <a-checkbox v-model="onlyView" @change="handleChange">
-          只看
-        </a-checkbox>
-        <div class="leader-container" v-if="onlyView">
-          <div
-            class="leader-item"
-            :class="{
-              hidePhoto: leaderImageShow == 1,
-              checked: leader.checked,
-            }"
-            v-for="(leader, l) in leaderList"
-            :key="l"
-            @click="handleLeaderClick(leader)"
-          >
-            <div class="leader-item-photh">
-              <img :src="getUserPhoto(leader)" />
-              <span class="leader-checked" v-show="leader.checked"
-                ><svg-icon icon-class="checked"
-              /></span>
-            </div>
-            <span>{{ leader.name }}</span>
+    <div v-if="propData.showFilterContent" class="agenda-header-main-operation">
+      <div class="operation-search flex_start">
+        <div class="form_list flex_start">
+          <div class="label">领导：</div>
+          <div class="select_box">
+            <a-select v-model="selected_leader" @change="handleChangeLeader"  show-search maxTagCount="1" placeholder="请选择领导" allowClear option-filter-prop="children" mode="multiple" style="min-width: 190px" :filter-option="filterOption">
+              <a-select-option v-for="(item,index) in leaderList" :key="index" :value="item.leader_id">
+                {{ item.leader_name }}
+              </a-select-option>
+            </a-select>
+          </div>
+        </div>
+        <div class="form_list flex_start">
+          <div class="label">打印日期：</div>
+          <div class="date_box">
+            <a-range-picker @change="onChangePrintDate" valueFormat="YYYY-MM-DD" :placeholder="['开始日期', '结束日期']" style="width: 220px" />
           </div>
         </div>
       </div>
       <div class="operation-btns">
-        <span class="operation-btn primary" @click="handleAdd" v-if="!isPreview"
-          >新增</span
-        >
-        <span class="operation-btn" v-if="!isPreview" @click="handlePublic">发布</span>
-        <span class="operation-btn" @click="handleExport">导出</span>
-        <span class="operation-setting" @click="handleSetting"
-          ><svg-icon icon-class="setting"
-        /></span>
+        <span class="operation-btn primary">新增</span>
+        <span class="operation-btn">对外发布</span >
+        <span class="operation-btn">领导年度统计导出</span>
+        <span class="operation-btn">会议年度统计导出</span>
+        <span class="operation-btn">打印</span>
       </div>
     </div>
   </div>
 </template>
 <script>
-import moment from "moment";
+import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
+
+import moment from 'moment';
+import 'moment/locale/zh-cn';
+moment.locale('zh-cn');
 export default {
-  name: "AgendaHeader",
+  name: "LeaderAgendaHeader",
   props: {
-    // 预览状态
-    isPreview: {
-      type: Boolean,
-      default: true,
-    },
-    // 是否展示领导头像
-    leaderImageShow: {
-      type: Number,
-      default: 2,
-    },
-    // 显示模式 视图/列表
-    viewModel: {
-      type: Number,
-      default: 1,
-    },
-    // 默认类型 日/周
-    scheduleType: {
-      type: Number,
-      default: 0,
-    },
     moduleObject: {
       type: Object,
       default() {
         return {};
       },
     },
+    propData: {
+      type: Object,
+      default: () => {}
+    }
   },
   data() {
     return {
-      defaultTimeViewType:"",
+      locale,
       // 时间视图
-      timeViewType: "day",
+      timeViewType: "week",
       // 今天
       today: "",
       // 当前日期
       curDate: "",
       // 当前月日
       curMonthAndDay: "",
-      // 当前周
-      curWeek: "",
       // 当前年月
       curYearAndMonth: "",
       // 周开始日期
@@ -146,55 +107,38 @@ export default {
       // 第几周
       weeksInYear: "",
       // 搜索项
-      searchVal: "",
-      // 只看复选框
-      onlyView: false,
       // 领导列表
-      leaderList: [],
+      leaderList: [
+        {"leader_name":"周主任","leader_id":"231114221220422FXT0Knh7FhvCvR6K","showorder":1066},{"leader_name":"委副主任","leader_id":"231114221243Fqjt7j1rOJqQGUsde7H","showorder":1067},{"leader_name":"党委书记","leader_id":"2312261921039SvU9HAI0HLCttzOiey","showorder":1141},{"leader_name":"沈炜","leader_id":"2401081126075mvo1gqIhPtWXYlRWA8","showorder":1478},{"leader_name":"周亚明","leader_id":"240108112856LyQvmLAdNSfyWiWCiPN","showorder":1479},{"leader_name":"张艳萍","leader_id":"240108112917kbOVTpQKQnrq9RulR7c","showorder":1480},{"leader_name":"郑锦","leader_id":"240108112936XxW6coG35vqyydYcuIL","showorder":1481},{"leader_name":"闵辉","leader_id":"2401081129527X38a5NrRrvaVnC6THL","showorder":1482},{"leader_name":"孙真荣","leader_id":"240108113010kHeZZqbzEFJ4T6kISfz","showorder":1483},{"leader_name":"陈睦","leader_id":"240108113037e8zIkJBiqszquJvOTeA","showorder":1484},{"leader_name":"平辉","leader_id":"240108113058rrjEa74FJwg2tpas6xc","showorder":1485},{"leader_name":"王浩","leader_id":"240108135157jX5L7KAX1pE4FT57Apf","showorder":1486},{"leader_name":"胡章萍","leader_id":"2401081352372YEC7YNerDSMDO7VfuA","showorder":1487}
+      ],
+      selected_leader: []
     };
   },
   watch: {
-    scheduleType: {
-      handler: function (newVal) {
-        if(!this.defaultTimeViewType){
-          this.defaultTimeViewType = newVal == '1' ? 'day' : 'week';
-          this.timeViewType = this.defaultTimeViewType;
-          this.sendHeadParams();
-        }
-      },
-      deep: true,
-    },
+    
   },
   created() {
-    this.getLeaderList();
+    // this.getLeaderList();
     this.initTime(moment());
+    this.sendHeadParams();
   },
   methods: {
+    onChangePrintDate(e) {
+      console.log(e)
+    },
+    filterOption(input, option) {
+      return (
+        option.componentOptions.children[0].text.toLowerCase().indexOf(input.toLowerCase()) >= 0
+      );
+    },
+    handleChangeLeader(e) {
+      this.sendHeadParams();
+    },
     /**
      * 今天、本周切换
      */
     curDayWeekHandle(){
       this.initTime(moment());
-      this.sendHeadParams();
-    },
-    /**
-     * 头像
-     */
-    getUserPhoto(item) {
-      if (item.photo) {
-        return IDM.url.getWebPath(item.photo);
-      } else {
-        return IDM.url.getModuleAssetsWebPath(
-          require(`../assets/default_${item.sex ? "girl" : "boy"}.png`),
-          this.moduleObject
-        );
-      }
-    },
-    /**
-     * 领导选中
-     */
-    handleLeaderClick(item) {
-      item.checked = !item.checked;
       this.sendHeadParams();
     },
     /**
@@ -208,7 +152,6 @@ export default {
           this.timeViewType === "day"
             ? this.curDate
             : this.weekList[this.weekList.length - 1].date,
-        content: this.searchVal,
       };
       if (this.onlyView) {
         const leaders = [];
@@ -286,23 +229,15 @@ export default {
      * 请求领导列表
      */
     getLeaderList() {
-      IDM.http
-        .get("/ctrl/leaderScheduleApi/getLeaderUserInfoForMobile")
+      IDM.http .get("/ctrl/scheduleEducation/queryLeaderByUnit")
         .done((d) => {
           if (d.code == "200" && d.data) {
-            this.leaderList = d.data.map((item) => {
-              return {
-                ...item,
-                checked: false,
-              };
-            });
+            this.leaderList = d.data;
           }
-        })
-        .error((response) => {
+        }).error((response) => {
           console.log("领导请求失败", response);
           this.leaderList = [];
-        })
-        .always((res) => {});
+        }).always((res) => {});
     },
     /**
      * 设置按钮
@@ -339,28 +274,59 @@ export default {
      * 向父组件发送参数
      */
     sendHeadParams() {
-      const params = {
-        timeViewType: this.timeViewType,
-        searchVal: this.searchVal,
-        onlyView: this.onlyView,
-        leaders: "",
-      };
-      if (this.timeViewType === "day") {
-        params.dates = this.curDate;
-      } else {
+      const params = { };
+      if( this.propData.calendarType == 'week' ) {
         params.dates = this.weekList.map((item) => item.date).join(",");
-      }
-
-      if (this.onlyView) {
-        const leaders = [];
-        this.leaderList.forEach((item) => {
-          if (item.checked) leaders.push(item.id);
-        });
-        params.leaders = leaders.join(",");
+        if(this.selected_leader && this.selected_leader.length) {
+          params.leaderId = this.selected_leader.join(",");
+        }
+      } else if ( this.propData.calendarType == 'month' ) {
+        params['month'] = this.curYearAndMonth;
       } else {
-        params.leaders = this.leaderList.map((item) => item.id).join(",");
+        params['day'] = this.curDate;
       }
       this.$emit("updateHeadParams", params);
+    },
+    getPreMonth() {
+      var arr = this.curYearAndMonth.split("-");
+      var year = arr[0]; //获取当前日期的年份
+      var month = arr[1]; //获取当前日期的月份
+  
+      var year2 = year;
+      var month2 = parseInt(month) - 1;
+      if (month2 == 0) {
+          //1月的上一月是前一年的12月
+          year2 = parseInt(year2) - 1;
+          month2 = 12;
+      }
+  
+      if (month2 < 10) {
+          //10月之前都需要补0
+          month2 = "0" + month2;
+      }
+      var preMonth = year2 + "-" + month2;
+      return preMonth;
+    },
+    getNextMonth() {
+      var arr = this.curYearAndMonth.split("-");
+      var year = arr[0]; //获取当前日期的年份
+      var month = arr[1]; //获取当前日期的月份
+      var day = arr[2]; //获取当前日期的日
+      
+      var year2 = year;
+      var month2 = parseInt(month) + 1;
+      if (month2 == 13) {
+          //12月的下月是下年的1月
+          year2 = parseInt(year2) + 1;
+          month2 = 1;
+      }
+      if (month2 < 10) {
+          //10月之前都需要补0
+          month2 = "0" + month2;
+      }
+  
+      var nextMonth = year2 + "-" + month2;
+      return nextMonth;
     },
     /**
      * 新增领导
@@ -390,43 +356,13 @@ export default {
       });
     },
     /**
-     * 搜索
-     */
-    hanldeSearch() {
-      this.sendHeadParams();
-    },
-    /**
-     * 重置
-     */
-    hanldeReset() {
-      this.searchVal = "";
-      this.sendHeadParams();
-    },
-    /**
-     * 只看复选框切换
-     */
-    handleChange() {
-      this.leaderList.forEach((item) => {
-        item.checked = false;
-      });
-      this.sendHeadParams();
-    },
-    /**
-     * 时间视图切换
-     */
-    timeViewToggle(type) {
-      this.timeViewType = type;
-      this.sendHeadParams();
-    },
-    /**
      * 初始化时间数据
      */
     initTime(today) {
       // 天数据
       this.curDate = today.format("YYYY-MM-DD");
       this.curMonthAndDay = today.format("MM月DD日");
-      this.curWeek = "周" + this.weekCn[today.isoWeekday() - 1];
-      this.curYearAndMonth = today.format("YYYY年MM月");
+      this.curYearAndMonth = today.format("YYYY-MM");
       // 周数据
       const weekStart = today.startOf("isoWeek");
       this.weekList = [];
@@ -445,20 +381,20 @@ export default {
      */
     calendarToggle(type) {
       if (type === "left") {
-        if (this.timeViewType === "day") {
+        if (this.propData.calendarType == "day") {
           this.initTime(moment(this.curDate, "YYYY-MM-DD").subtract(1, "day"));
+        } else if (this.propData.calendarType == 'week') {
+          this.initTime( moment(this.weekStart, "YYYY-MM-DD").subtract(1, "isoWeek") );
         } else {
-          this.initTime(
-            moment(this.weekStart, "YYYY-MM-DD").subtract(1, "isoWeek")
-          );
+          this.curYearAndMonth = this.getPreMonth()
         }
       } else {
-        if (this.timeViewType === "day") {
+        if (this.propData.calendarType == "day") {
           this.initTime(moment(this.curDate, "YYYY-MM-DD").subtract(-1, "day"));
+        } else if (this.propData.calendarType == 'week') {
+          this.initTime( moment(this.weekStart, "YYYY-MM-DD").subtract(-1, "isoWeek") );
         } else {
-          this.initTime(
-            moment(this.weekStart, "YYYY-MM-DD").subtract(-1, "isoWeek")
-          );
+          this.curYearAndMonth = this.getNextMonth()
         }
       }
       this.sendHeadParams();
@@ -483,6 +419,7 @@ export default {
     height: 50px;
 
     .top-tit {
+      width: 150px;
       display: flex;
       align-items: center;
       .top-tit-icon {
@@ -509,8 +446,7 @@ export default {
       .calendar-container {
         display: flex;
         align-items: center;
-        .calendar-container-day,
-        .calendar-container-week {
+        .calendar-container-day, .calendar-container-week {
           color: #0086D9;
           font-weight: 400;
 
@@ -518,6 +454,9 @@ export default {
             color: #333;
             margin-left: 16px;
           }
+        }
+        .calendar-btn{
+          margin-left: 0;
         }
       }
 
@@ -538,31 +477,7 @@ export default {
     }
 
     .top-view {
-      span {
-        width: 60px;
-        display: inline-block;
-        border: 1px solid rgba(204, 204, 204, 1);
-        border-radius: 4px;
-        line-height: 30px;
-        text-align: center;
-        cursor: pointer;
-
-        &:first-child {
-          border-top-right-radius: 0;
-          border-bottom-right-radius: 0;
-        }
-        &:last-child {
-          border-top-left-radius: 0;
-          border-bottom-left-radius: 0;
-          border-left: 0;
-        }
-
-        &.active {
-          background: #0086d9;
-          border-color: #0086d9;
-          color: #fff;
-        }
-      }
+      width: 150px;
     }
   }
 
@@ -684,6 +599,17 @@ export default {
       cursor: pointer;
       .svg-icon {
         vertical-align: -0.24em;
+      }
+    }
+    .operation-search{
+      .form_list{
+        margin-right: 15px;
+        &:last-child{
+          margin-right: 0;
+        }
+        .label{
+          font-size: 14px;
+        }
       }
     }
   }

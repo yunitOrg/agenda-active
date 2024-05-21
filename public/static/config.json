@@ -11,11 +11,24 @@
       "comType": "common",
       "comLangue": "vue"
     },
-    
     {
       "classId": "idm.component.agendaActive.ileaderagenda",
       "comName": "领导日程",
       "className": "ILeaderAgenda",
+      "comType": "common",
+      "comLangue": "vue"
+    },
+    {
+      "classId": "idm.component.agendaActive.ipersonmonthlycalendar",
+      "comName": "个人月历",
+      "className": "IPersonMonthlyCalendar",
+      "comType": "common",
+      "comLangue": "vue"
+    },
+    {
+      "classId": "idm.component.agendaActive.ipersondaycalendar",
+      "comName": "个人日历",
+      "className": "IPersonDayCalendar",
       "comType": "common",
       "comLangue": "vue"
     }

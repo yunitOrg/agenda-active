@@ -1,0 +1,300 @@
+<template>
+  <div class="LeaderActiveEdit_app">
+    <div class="table">
+      <div class="table_header flex_between">
+        <div v-for="(item,index) in header_list" :key="index" class="cell">
+          {{ item.name }}
+        </div>
+      </div>
+      <div v-if="data_list_table && data_list_table.length" class="table_body">
+        <vue-scroll :ops="scrollOps">
+          <div v-for="(item,index) in data_list_table" :key="index" class="row table_body_row flex_between">
+            <div v-for="(item1,index1) in header_list" :key="index1" class="cell">
+              <div class="day_active_block" v-if="item1.key == 'date'">
+                <div>{{ week_number[index] }}</div>
+                <div>{{ item[item1.key] }}</div>
+              </div>
+              <div class="agenda_block" v-else>
+                <div v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
+                  <span class="leader">{{ item2.ld_text }}</span>
+                  <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.rcnr }}</span>
+                  <span v-if="item2.time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.time }})</span>
+                  <SvgIcon icon-class="delete"></SvgIcon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </vue-scroll>
+      </div>
+      <div class="empty_blcok" v-else>
+        <a-empty description="暂无数据" />
+      </div>
+
+    </div>
+  </div>
+</template>
+<script>
+import SvgIcon from '../icons/SvgIcon.vue';
+
+import mixins from "@/mixins/index.js";
+export default {
+  name: "LeaderAgendaTable",
+  mixins: [mixins],
+  components: {
+    SvgIcon
+  },
+  props: {
+    propData: {
+      type: Object,
+      default() {
+        return {};
+      },
+    },
+    moduleObject: {
+      type: Object,
+      default() {
+        return {};
+      },
+    },
+    data_list_table: {
+      type: Array,
+      default() {
+        return []
+      }
+    },
+    remark: {
+      type: Array,
+      default: () => []
+    }
+  },
+  watch: {
+    propData: {
+      handler: function () {
+        this.convertAttrToStyleObject();
+      },
+      immediate: true,
+      deep: true,
+    }
+  },
+  data() {
+    return {
+      header_list: [
+        {
+          name: '日期',
+          key: 'date'
+        },
+        {
+          name: '上午',
+          key: 'am'
+        },
+        {
+          name: '下午',
+          key: 'pm'
+        }
+      ],
+      week_number: ['星期一','星期二','星期三','星期四','星期五','星期六','星期日'],
+    };
+  },
+  created() {
+  },
+  methods: {
+    getUserPhoto(item) {
+      if (item.photo) {
+        return IDM.url.getWebPath(item.photo);
+      } else {
+        if (item.sex) {
+          return IDM.url.getModuleAssetsWebPath(
+            require(`../assets/default_girl.png`),
+            this.moduleObject
+          );
+        } else {
+          return IDM.url.getModuleAssetsWebPath(
+            require(`../assets/default_boy.png`),
+            this.moduleObject
+          );
+        }
+      }
+    },
+    convertAttrToStyleObject() {
+      var styleObject = {};
+      var styleObjectHeader = {};
+      var styleObjectCell = {};
+      var styleObjectBody = {};
+      var styleObjectBodyRow = {};
+      if (
+        this.propData.stripe &&
+        this.propData.bgColorStripe &&
+        this.propData.bgColorStripe.hex8
+      ) {
+        styleObjectBodyRow["background-color"] =
+          this.propData.bgColorStripe.hex8;
+      }
+      for (const key in this.propData) {
+        if (this.propData.hasOwnProperty.call(this.propData, key)) {
+          const element = this.propData[key];
+          if (!element && element !== false && element != 0) {
+            continue;
+          }
+          switch (key) {
+            case "heightTableHeader":
+              styleObjectHeader["height"] = element;
+              styleObjectHeader["line-height"] = element;
+              styleObjectCell["height"] = element;
+              styleObjectCell["line-height"] = element;
+              break;
+            case "bgColorTableHeader":
+              if (element && element.hex8) {
+                styleObjectHeader["background-color"] = element.hex8;
+              }
+              break;
+            case "maxHeightTableBody":
+              styleObjectBody["max-height"] = element;
+              break;
+            case "heightTable":
+              styleObject["height"] = element;
+              break;
+          }
+        }
+      }
+      window.IDM.setStyleToPageHead(
+        this.moduleObject.id + " .AgendaTableVertical_app .table",
+        styleObject
+      );
+      window.IDM.setStyleToPageHead(
+        this.moduleObject.id + " .AgendaTableVertical_app .table .table_header",
+        styleObjectHeader
+      );
+      window.IDM.setStyleToPageHead(
+        this.moduleObject.id +
+          " .AgendaTableVertical_app .table .table_header .cell",
+        styleObjectCell
+      );
+      window.IDM.setStyleToPageHead(
+        this.moduleObject.id + " .AgendaTableVertical_app .table .table_body",
+        styleObjectBody
+      );
+      window.IDM.setStyleToPageHead(
+        this.moduleObject.id +
+          " .AgendaTableVertical_app .table .table_body .row:nth-child(2n)",
+        styleObjectBodyRow
+      );
+    },
+    getStyleDataCancel(item) {
+      var styleObject = {};
+      if (item.state == 3) {
+        styleObject["text-decoration"] = "line-through";
+      }
+      return styleObject;
+    },
+  },
+};
+</script>
+<style lang="scss" scoped>
+.LeaderActiveEdit_app {
+  height: calc(100% - 120px);
+  padding-bottom: 45px;
+  .week_table{
+    .table_body_row{
+      background: #FFFCF2;
+    }
+  }
+  .table {
+    height: 100%;
+    .table_header {
+      // height: 48px;
+      padding-right: 8px;
+      text-align: center;
+      background: #f9fcfe;
+      border-top: 1px solid rgba(230, 230, 230, 1);
+      border-right: 1px solid rgba(230, 230, 230, 1);
+      border-bottom: 1px solid rgba(230, 230, 230, 1);
+      .cell {
+        width: 100%;
+        height: 48px;
+        line-height: 48px;
+        flex-grow: 2;
+        flex-shrink: 1;
+        box-sizing: border-box;
+        font-size: 16px;
+        color: #333333;
+        letter-spacing: 0;
+        font-weight: 500;
+        border-left: 1px solid rgba(230, 230, 230, 1);
+        overflow: hidden;
+        &:nth-child(1) {
+          width: 152px;
+          flex-grow: 0;
+          flex-shrink: 0;
+        }
+      }
+    }
+    .table_body {
+      height: calc(100% - 48px);
+      .table_body_row {
+        padding-right: 8px;
+        align-items: stretch;
+        border-bottom: 1px solid rgba(230, 230, 230, 1);
+        border-right: 1px solid rgba(230, 230, 230, 1);
+        .cell {
+          width: 100%;
+          flex-grow: 2;
+          flex-shrink: 1;
+          box-sizing: border-box;
+          padding: 12px 12px 12px 12px;
+          word-break: break-all;
+          font-size: 14px;
+          border-left: 1px solid rgba(230, 230, 230, 1);
+          &:nth-child(1) {
+            width: 152px;
+            flex-grow: 0;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            text-align: center;
+          }
+          .agenda_block{
+            .agenda_item{
+              .leader{
+                margin-right: 5px;
+                color: #333333;
+              }
+              .content{
+                margin-right: 15px;
+                color: #0086D9;
+              }
+              .time{
+                color: #0086D9;
+              }
+              .important{
+                color: #FFA500;
+              }
+              .svg-icon{
+                margin-left: 30px;
+                cursor: pointer;
+              }
+            }
+          }
+        }
+        .day_active_block{
+          
+          background: white;
+        }
+      }
+      .note{
+        .cell{
+          &:nth-child(1){
+            background: gainsboro;
+          }
+        }
+      }
+    }
+  }
+  .empty_blcok{
+    padding: 100px 0;
+    border: 1px solid #e6e6e6;
+    border-top: none;
+  }
+}
+</style>
