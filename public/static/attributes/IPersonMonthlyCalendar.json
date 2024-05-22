@@ -35,8 +35,225 @@
               "bindKey": "endYear",
               "placeholder": "请输入",
               "default": 2030
+            },
+            {
+              "type": "select",
+              "layoutType": "inline",
+              "text": "日历类型",
+              "bindKey": "calendarType",
+              "dictionary": [
+                  {
+                      "label": "周",
+                      "value": "week"
+                  },
+                  {
+                      "label": "月",
+                      "value": "month"
+                  },
+                  {
+                      "label": "天",
+                      "value": "day"
+                  }
+              ],
+              "default": "week"
+            },
+            {
+              "type": "select",
+              "layoutType": "inline",
+              "text": "日程类型",
+              "bindKey": "agendaType",
+              "dictionary": [
+                  {
+                      "label": "领导日程",
+                      "value": "leader"
+                  },
+                  {
+                      "label": "部门日程",
+                      "value": "depart"
+                  },
+                  {
+                    "label": "个人日程",
+                    "value": "person"
+                  }
+              ],
+              "default": "leader"
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "筛选模块",
+              "desc":"是否显示顶部筛选组件",
+              "bindKey": "showFilterContent",
+              "default": true,
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "领导筛选",
+              "desc":"是否显示领导选择筛选功能",
+              "bindKey": "showLeaderFilter",
+              "default": false,
+              "display": "@[showFilterContent]",
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "日期区间",
+              "desc":"是否显示日期区间选择功能",
+              "bindKey": "showDateRangeFilter",
+              "default": false,
+              "display": "@[showFilterContent]",
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "部门筛选",
+              "desc":"是否显示部门选择功能",
+              "bindKey": "showDepartFilter",
+              "default": false,
+              "display": "@[showFilterContent]",
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "删除图标",
+              "desc":"是否显示删除图标",
+              "bindKey": "showDeleteIcon",
+              "default": true,
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "斑马线",
+              "desc":"是否显示斑马线",
+              "bindKey": "stripe",
+              "default": true,
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "colorPicker",
+              "layoutType": "block",
+              "text": "斑马线颜色",
+              "bindKey": "bgColorStripe",
+              "placeholder": "请选择颜色",
+              "default": {}
             }
           ]
+      },
+      {
+        "type": "table",
+        "text": "右侧扩展按钮属性",
+        "desc": "右侧扩展按钮属性配置",
+        "bindKey": "operateList",
+        "tabText": "操作[index]",
+        "children": [
+          {
+            "type": "input",
+            "layoutType": "inline",
+            "text": "按钮文字",
+            "desc":"设置按钮显示的文字",
+            "bindKey": "buttonText",
+            "placeholder":"示例：下载"
+          },
+          {
+            "type": "font",
+            "layoutType": "block",
+            "text": "文字",
+            "bindKey": "font"
+          },
+          {
+              "type": "colorPicker",
+              "layoutType": "inline",
+              "text": "背景颜色",
+              "bindKey": "operateListBackgroundColor",
+              "default": ""
+          },
+          {
+              "type": "actionSelect",
+              "layoutType": "block",
+              "text": "事件自定义函数",
+              "bindKey": "buttonCustomFunction",
+              "desc": "当点击按钮的时候会调用此函数，接收参数格式为{customParam:自定义的,currentKey,configObject:当前按钮配置项,fieldConfigObject:当前字段配置项,itemObject:整条数据对象,callback:处理完成要刷新tab的回调方法，调用并传reloadTabKeys即可刷新指定的tab}",
+              "multiple": true
+          },
+          {
+              "type": "box",
+              "layoutType": "block",
+              "text": "内外边距",
+              "bindKey": "box"
+          },
+          {
+            "type": "border",
+            "layoutType": "block",
+            "text": "边框",
+            "bindKey": "border"
+          }
+        ]
       },
       {
         "type": "group",

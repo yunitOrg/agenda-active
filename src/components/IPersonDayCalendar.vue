@@ -13,7 +13,15 @@
           <vue-scroll :ops="scrollOps">
             <div v-for="(item,index) in data_list" :key="index" class="row flex_between">
               <div v-for="(item1,index1) in table_header" :key="index1" class="cell">
-                {{ item[item1.value] }}
+                <template v-if="item1.value == 'date'">
+                  {{ item[item1.value] }}
+                </template>
+                <template v-else>
+                  <div v-for="(item2,index2) in item[item1.value]" class="agenda_item" :key="index2">
+                    <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.bt }}</span>
+                    <span v-if="item2.start_time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.start_time }})</span>
+                  </div>
+                </template>
               </div>
             </div>
           </vue-scroll>
@@ -50,11 +58,11 @@ export default {
       table_header: [
         {
           label: '时间',
-          value: 'time'
+          value: 'date'
         },
         {
           label: '',
-          value: 'Tuesday'
+          value: 'data'
         }
       ],
       form_data: {},
@@ -95,6 +103,7 @@ export default {
       week_day = this.getWeekDay(form_data.day);
       this.table_header[1].label = `${form_data.day}（${week_day}）`;
       this.form_data = params;
+      this.getInitData()
     },
     getWeekDay(date) {
       var a = new Array("日", "一", "二", "三", "四", "五", "六");  
@@ -103,11 +112,11 @@ export default {
       return str 
     },
     getInitData() {
-      IDM.http.get('/ctrl/newSchedule/GetFgwSchedule',{
-        
+      IDM.http.get('/ctrl/scheduleEducation/queryPersonDataByDay',{
+        sDate: this.form_data.day || ''
       }).then((res) => {
         if ( res.data.code == '200' ) {
-          this.data_list = res.data.data;
+          this.data_list = res.data.data.data;
         }
       }).catch((err) => {
         console.log(err)
@@ -155,6 +164,7 @@ export default {
     convertAttrToStyleObject(){
       this.convertThemeListAttrToStyleObject()
       var styleObject = {};
+      var styleObjectBodyRow = {};
       if(this.propData.bgSize&&this.propData.bgSize=="custom"){
         styleObject["background-size"]=(this.propData.bgSizeWidth?this.propData.bgSizeWidth.inputVal+this.propData.bgSizeWidth.selectVal:"auto")+" "+(this.propData.bgSizeHeight?this.propData.bgSizeHeight.inputVal+this.propData.bgSizeHeight.selectVal:"auto")
       }else if(this.propData.bgSize){
@@ -165,6 +175,9 @@ export default {
       }
       if(this.propData.positionY&&this.propData.positionY.inputVal){
         styleObject["background-position-y"]=this.propData.positionY.inputVal+this.propData.positionY.selectVal;
+      }
+      if ( this.propData.stripe && this.propData.bgColorStripe && this.propData.bgColorStripe.hex8 ) {
+        styleObjectBodyRow["background-color"] = this.propData.bgColorStripe.hex8;
       }
       for (const key in this.propData) {
         if (this.propData.hasOwnProperty.call(this.propData, key)) {
@@ -214,6 +227,7 @@ export default {
         }
       }
       window.IDM.setStyleToPageHead(this.moduleObject.id,styleObject);
+      window.IDM.setStyleToPageHead( this.moduleObject.id + " .table .table_body .row:nth-child(2n)", styleObjectBodyRow );
     },
     
     propDataWatchHandle(propData){
@@ -336,8 +350,9 @@ export default {
     padding: 0px 20px 62px 20px;
   }
   .table{
-    height: calc(100% - 80px);
-    margin-top: 30px;
+    height: calc(100% - 120px);
+    // margin-top: 30px;
+    padding-bottom: 45px;
     .cell{
       width: 100%;
     }
@@ -390,6 +405,26 @@ export default {
           }
           &:nth-child(2){
             width: calc(100% - 100px);
+          }
+          .agenda_item{
+            .leader{
+              margin-right: 5px;
+              color: #333333;
+            }
+            .content{
+              margin-right: 15px;
+              color: #0086D9;
+            }
+            .time{
+              color: #0086D9;
+            }
+            .important{
+              color: #FFA500;
+            }
+            .svg-icon{
+              margin-left: 30px;
+              cursor: pointer;
+            }
           }
         }
       }

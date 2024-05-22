@@ -28,119 +28,10 @@
                   </div>
                 </div>
                 <div class="cell_body">
-                  <template v-if="item[item1.value].leaderDuty && item[item1.value].leaderDuty.length">
-                    <div class="leader_duty duty_list flex_between" :class="getDutyListClassName(item[item1.value].leaderDuty)">
-                      <div class="left flex_start">
-                        <div v-for="(item3,index3) in item[item1.value].leaderDuty" :key="index3" class="person_list flex_start">
-                          <a-popover overlayClassName="person_list_pop" trigger="hover">
-                            <template slot="content">
-                              <div class="person_list_pop_row">
-                                值班组：{{ item3.dutyGroup }}
-                              </div>
-                              <div class="person_list_pop_row">
-                                <div>值班时间：</div>
-                                <div>{{ item3.dutyTime }}</div>
-                              </div>
-                              <div v-if="item3.shiftChangesType" class="person_list_pop_row">
-                                <div>{{ item3.shiftChangesType == '1' ? '换班' : '替班' }}：</div>
-                                <div v-for="(item4,index4) in item3.shiftChanges" :key="index4">
-                                  <div>{{ item4.date }}</div>
-                                  <div>{{ item4.info }}</div>
-                                </div>
-                              </div>
-                              <div v-if="item3.phone" class="person_list_pop_row">
-                                电话：{{ item3.phone }}
-                              </div>
-                            </template>
-                            <span>{{ item3.name }}</span>
-                            <img v-if="item3.gender" :src="getAssetsImg(item3.gender == 1 ? 'man' : 'woman')" alt="">
-                            <template v-if="item3.shiftChangesType">
-                              <img v-if="item3.shiftChangesType == 1" :src="getAssetsImg('change')" alt="">
-                              <img v-if="item3.shiftChangesType == 2" :src="getAssetsImg('replace')" alt="">
-                            </template>
-                          </a-popover>
-                        </div>
-                      </div>
-                      <div class="right">
-                        <img v-if="item[item1.value].holidayType == 2" :src="getAssetsImg('zhiban')" alt="">
-                        <img v-else :src="getAssetsImg('leader')" alt="">
-                      </div>
-                    </div>
-                  </template>
-                  <template v-if="item[item1.value].dayDuty && item[item1.value].dayDuty.length">
-                    <div class="day_duty duty_list flex_between" :class="getDutyListClassName(item[item1.value].dayDuty)">
-                      <div class="left flex_start">
-                        <div v-for="(item3,index3) in item[item1.value].dayDuty" :key="index3" class="person_list flex_start">
-                          <a-popover overlayClassName="person_list_pop" trigger="hover">
-                            <template slot="content">
-                              <div class="person_list_pop_row">
-                                值班组：{{ item3.dutyGroup }}
-                              </div>
-                              <div class="person_list_pop_row">
-                                <div>值班时间：</div>
-                                <div>{{ item3.dutyTime }}</div>
-                              </div>
-                              <div v-if="item3.shiftChangesType" class="person_list_pop_row">
-                                <div>{{ item3.shiftChangesType == '1' ? '换班' : '替班' }}：</div>
-                                <div v-for="(item4,index4) in item3.shiftChanges" :key="index4">
-                                  <div>{{ item4.date }}</div>
-                                  <div>{{ item4.info }}</div>
-                                </div>
-                              </div>
-                              <div v-if="item3.phone" class="person_list_pop_row">
-                                电话：{{ item3.phone }}
-                              </div>
-                            </template>
-                            <span>{{ item3.name }}</span>
-                            <img v-if="item3.gender" :src="getAssetsImg(item3.gender == 1 ? 'man' : 'woman')" alt="">
-                            <template v-if="item3.shiftChangesType">
-                              <img v-if="item3.shiftChangesType == 1" :src="getAssetsImg('change')" alt="">
-                              <img v-if="item3.shiftChangesType == 2" :src="getAssetsImg('replace')" alt="">
-                            </template>
-                          </a-popover>
-                        </div>
-                      </div>
-                      <div class="right">
-                        <img :src="getAssetsImg('dayduty')" alt="">
-                      </div>
-                    </div>
-                  </template>
-                  <template v-if="item[item1.value].nightDuty && item[item1.value].nightDuty.length">
-                    <div class="night_duty duty_list flex_between" :class="getDutyListClassName(item[item1.value].nightDuty)">
-                      <div class="left flex_start">
-                        <div v-for="(item3,index3) in item[item1.value].nightDuty" :key="index3" class="person_list flex_start">
-                          <a-popover overlayClassName="person_list_pop" trigger="hover">
-                            <template slot="content">
-                              <div class="person_list_pop_row">
-                                值班组：{{ item3.dutyGroup }}
-                              </div>
-                              <div class="person_list_pop_row">
-                                <div>值班时间：</div>
-                                <div>{{ item3.dutyTime }}</div>
-                              </div>
-                              <div v-if="item3.shiftChangesType" class="person_list_pop_row">
-                                <div>{{ item3.shiftChangesType == '1' ? '换班' : '替班' }}：</div>
-                                <div v-for="(item4,index4) in item3.shiftChanges" :key="index4">
-                                  <div>{{ item4.date }}</div>
-                                  <div>{{ item4.info }}</div>
-                                </div>
-                              </div>
-                              <div v-if="item3.phone" class="person_list_pop_row">
-                                电话：{{ item3.phone }}
-                              </div>
-                            </template>
-                            <span>{{ item3.name }}</span>
-                            <img v-if="item3.gender" :src="getAssetsImg(item3.gender == 1 ? 'man' : 'woman')" alt="">
-                            <template v-if="item3.shiftChangesType">
-                              <img v-if="item3.shiftChangesType == 1" :src="getAssetsImg('change')" alt="">
-                              <img v-if="item3.shiftChangesType == 2" :src="getAssetsImg('replace')" alt="">
-                            </template>
-                          </a-popover>
-                        </div>
-                      </div>
-                      <div class="right">
-                        <img :src="getAssetsImg('nightduty')" alt="">
-                      </div>
+                  <template v-if="item[item1.value].data && item[item1.value].data.length">
+                    <div v-for="(item2,index2) in item[item1.value].data" class="agenda_item" :key="index2">
+                      <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.bt }}</span>
+                      <span v-if="item2.start_time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.start_time }})</span>
                     </div>
                   </template>
                 </div>
@@ -328,6 +219,7 @@ export default {
           Saturday: {},
         }
       ],
+      form_data: {},
     }
   },
   props: {
@@ -336,7 +228,6 @@ export default {
     this.moduleObject = this.$root.moduleObject;
     this.makeDefaultData()
     this.convertAttrToStyleObject();
-    // this.getInitData()
   },
   mounted() {},
   destroyed() {},
@@ -345,6 +236,24 @@ export default {
       console.log('更新头部组件参数',params)
       let form_data = params;
       this.form_data = params;
+      this.getInitData()
+    },
+    getInitData() {
+      if((!this.form_data) || !this.form_data.month) {
+        return 
+      }
+      let yearStr = IDM.dateFormat(this.form_data.month,'Y');
+      let monthStr = parseInt(IDM.dateFormat(this.form_data.month,'m'));
+      IDM.http.get('/ctrl/scheduleEducation/queryPersonDataByMonth',{
+        year: yearStr,
+        month: monthStr
+      }).then((res) => {
+        if ( res.data.code == '200' ) {
+          this.data_list = res.data.data;
+        }
+      }).catch((err) => {
+        console.log(err)
+      })
     },
     makeDefaultData() {
       let year = IDM.dateFormat(new Date().getTime(),"Y");
@@ -515,7 +424,7 @@ export default {
       var time = new Date(item.date);
       let month = time.getMonth() + 1;
       let result = '';
-      if ( month == this.select_month ) {
+      if ( this.form_data.month && month == parseInt(IDM.dateFormat(new Date(),'m'))) {
         result = 'isCurrentMonth'
       }
       if ( item.holidayType == 2 ) {
@@ -550,18 +459,7 @@ export default {
     getDateValue(value) {
       return IDM.dateFormat(value,"d日");
     },
-    getInitData() {
-      IDM.http.get('/ctrl/newSchedule/GetFgwSchedule',{
-        year: this.select_year,
-        month: this.select_month
-      }).then((res) => {
-        if ( res.data.code == '200' ) {
-          this.data_list = res.data.data;
-        }
-      }).catch((err) => {
-        console.log(err)
-      })
-    },
+    
     getAssetsImg(name) {
       return IDM.url.getModuleAssetsWebPath(require(`../assets/${name}.png`),this.moduleObject)
     },
@@ -889,8 +787,8 @@ export default {
     }
   }
   .table{
-    height: calc(100% - 80px);
-    margin-top: 30px;
+    height: calc(100% - 120px);
+    // margin-top: 30px;
     .cell{
       width: 100%;
     }
@@ -922,7 +820,7 @@ export default {
           }
         }
         .isRelax{
-          background: rgba(253,227,228,0.60);
+          background: rgba(253,227,228,0.60) !important;
         }
         .cell{
           width: 14.2857%;
@@ -934,6 +832,12 @@ export default {
           border-bottom: 1px solid rgba(231,231,231,1);
           &:nth-child(1){
             border-left: 1px solid rgba(231,231,231,1);
+          }
+          &:nth-child(6){
+            background-color: rgb(255, 252, 242);
+          }
+          &:nth-child(7){
+            background-color: rgb(255, 252, 242);
           }
           .cell_header{
             height: 24px;
@@ -1006,6 +910,30 @@ export default {
             }
             .isSelf{
               background: #32C5FF;
+            }
+          }
+          .agenda_item{
+            margin-bottom: 4px;
+            &:last-child{
+              margin-bottom: 0;
+            }
+            .leader{
+              margin-right: 5px;
+              color: #333333;
+            }
+            .content{
+              margin-right: 15px;
+              color: #0086D9;
+            }
+            .time{
+              color: #0086D9;
+            }
+            .important{
+              color: #FFA500;
+            }
+            .svg-icon{
+              margin-left: 30px;
+              cursor: pointer;
             }
           }
         }

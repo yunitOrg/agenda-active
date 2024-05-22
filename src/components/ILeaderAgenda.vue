@@ -4,7 +4,7 @@
       <LeaderAgendaHeader :ref="moduleObject.id" :moduleObject="moduleObject" :propData="propData" @updateHeadParams="updateHeadParams" @exportData="exportData" >
       </LeaderAgendaHeader>
       <template>
-        <LeaderAgendaTable :data_list_table="data_list" :remark="remark"></LeaderAgendaTable>
+        <LeaderAgendaTable @handleDeleteData="handleDeleteData" :propData="propData" :data_list_table="data_list" :remark="remark"></LeaderAgendaTable>
         <LeaderAgendaFooter :isPreview="isPreview" :setting_data="setting_data" :propData="propData"></LeaderAgendaFooter>
       </template>
     </div>
@@ -29,11 +29,17 @@ export default {
       moduleObject:{},
       propData:this.$root.propData.compositeAttr||{
         calendarType: 'week',
+        agendaType: 'depart',
         showFilterContent: true,
+        showLeaderFilter: true,
+        showDateRangeFilter: true,
+        showDepartFilter: false,
+        showDeleteIcon: true
       },
       form_data: {},
       data_list: [],
       remark: [],
+      successData: {},
     }
   },
   props: {
@@ -42,9 +48,30 @@ export default {
     this.moduleObject = this.$root.moduleObject;
     this.initAttrToModule();
   },
-  mounted() {},
+  mounted() {
+    window.$agendaActive = this;
+  },
   destroyed() {},
   methods:{
+    handleDeleteData(item) {
+      IDM.http.get('/ctrl/scheduleEducation/deleteSchedule',{
+        pk: item.id
+      }).then((res) => {
+        if(res && res.data && res.data.type == 'success') {
+          IDM.message.success(res.data.message)
+          this.initData()
+        } else {
+          IDM.message.error(res.data.message)
+        }
+      }).catch((err) => {
+        console.log(err)
+      })
+
+    },
+    refreshData() {
+      IDM.layer.closeAll();
+      this.initData()
+    },
     updateHeadParams(params){
       console.log('更新头部组件参数',params)
       let form_data = params;
@@ -222,19 +249,27 @@ export default {
      * 加载动态数据
      */
     initData(){
-      this.getWeekInitData()
+      if(this.propData.agendaType == 'leader') {
+        this.getWeekInitLeaderData()
+      } else if (this.propData.agendaType == 'depart') {
+        this.getWeekInitDepartData()
+      } else if(this.propData.agendaType == 'person') {
+        this.getWeekInitPersonData()
+      }
     },
-    getWeekInitData() {
+    getWeekInitLeaderData() {
       let days_arr = this.form_data.dates.split(',');
       let startDate = days_arr[0];
       let endDate = days_arr[days_arr.length - 1];
+      let that = this;
       IDM.http.get('/ctrl/scheduleEducation/queryLeaderData',{
         sDate: startDate,
         eDate: endDate,
-        leaderId: this.form_data.leaderId
+        leaderId: this.form_data.leaderId,
       }).then((res) => {
-        if(res.data && res.data.type == 'success') {
-          let data_list = res.data.data.leaderData;
+        if(res && res.data && res.data.type == 'success') {
+          that.successData = res.data.data;
+          let data_list = res.data.data.data;
           data_list&&data_list.length && data_list.forEach((item) => {
             item['am'] = [];
             item['pm'] = [];
@@ -252,9 +287,77 @@ export default {
               }
             })
           })
-          this.data_list = data_list;
-        } else {
-          this.data_list = [];
+          that.data_list = data_list;
+        }
+      }).catch((err) => {
+        console.log(err)
+      })
+    },
+    getWeekInitDepartData() {
+      let days_arr = this.form_data.dates.split(',');
+      let startDate = days_arr[0];
+      let endDate = days_arr[days_arr.length - 1];
+      let that = this;
+      IDM.http.get('/ctrl/scheduleEducation/queryDeptData',{
+        sDate: startDate,
+        eDate: endDate,
+        deptId: this.form_data.deptId
+      }).then((res) => {
+        if(res && res.data && res.data.type == 'success') {
+          that.successData = res.data.data;
+          let data_list = res.data.data.data;
+          data_list&&data_list.length && data_list.forEach((item) => {
+            item['am'] = [];
+            item['pm'] = [];
+            item.data && item.data.length && item.data.forEach((item1) => {
+              item1.rcnr = item1.bt;
+              if( item1.rcsd == 1 ) {
+                item1.time = item1.sdate_time;
+                item.am.push(item1)
+              } else if ( item.rcsd == 2 ) {
+                item1.time = item1.sdate_time;
+                item.pm.push(item1)
+              } else {
+                item1.time = item1.defaultTime;
+                item.am.push(item1)
+                item.pm.push(item1)
+              }
+            })
+          })
+          that.data_list = data_list;
+        }
+      }).catch((err) => {
+        console.log(err)
+      })
+    },
+    getWeekInitPersonData() {
+      let days_arr = this.form_data.dates.split(',');
+      let startDate = days_arr[0];
+      let endDate = days_arr[days_arr.length - 1];
+      let that = this;
+      IDM.http.get('/ctrl/scheduleEducation/queryPersonDataByWeek',{
+        sDate: startDate,
+        eDate: endDate,
+      }).then((res) => {
+        if(res && res.data && res.data.type == 'success') {
+          that.successData = res.data.data;
+          let data_list = res.data.data.data;
+          data_list&&data_list.length && data_list.forEach((item) => {
+            item['am'] = [];
+            item['pm'] = [];
+            item.data && item.data.length && item.data.forEach((item1) => {
+              item1.time = item1.start_time;
+              if( item1.rcsd == 1 ) {
+                item.am.push(item1)
+              } else if ( item.rcsd == 3 ) {
+                item.am.push(item1)
+                item.pm.push(item1)
+              } else {
+                item.pm.push(item1)
+              }
+            })
+          })
+          that.data_list = data_list;
         }
       }).catch((err) => {
         console.log(err)
@@ -310,11 +413,6 @@ export default {
      */
     receiveBroadcastMessage(object){
       console.log("组件收到消息",object)
-      if(object.type&&object.type=="linkageShowModule"){
-        this.showThisModuleHandle();
-      }else if(object.type&&object.type=="linkageHideModule"){
-        this.hideThisModuleHandle();
-      }
     },
     /**
      * 组件通信：发送消息的方法

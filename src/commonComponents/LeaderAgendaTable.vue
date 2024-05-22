@@ -1,5 +1,5 @@
 <template>
-  <div class="LeaderActiveEdit_app">
+  <div class="LeaderActiveEdit_app" :class="propData.showFilterContent ? '' : 'LeaderActiveEdit_app_no_filter' ">
     <div class="table">
       <div class="table_header flex_between">
         <div v-for="(item,index) in header_list" :key="index" class="cell">
@@ -16,10 +16,10 @@
               </div>
               <div class="agenda_block" v-else>
                 <div v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
-                  <span class="leader">{{ item2.ld_text }}</span>
-                  <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.rcnr }}</span>
+                  <span v-if="propData.agendaType != 'person'" class="leader">{{ item2.ld_text }}</span>
+                  <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ propData.agendaType != 'person' ? item2.rcnr : item2.bt }}</span>
                   <span v-if="item2.time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.time }})</span>
-                  <SvgIcon icon-class="delete"></SvgIcon>
+                  <SvgIcon @click.native="deleteAgenda(item2)" v-if="propData.showDeleteIcon" icon-class="delete"></SvgIcon>
                 </div>
               </div>
             </div>
@@ -98,22 +98,21 @@ export default {
   created() {
   },
   methods: {
-    getUserPhoto(item) {
-      if (item.photo) {
-        return IDM.url.getWebPath(item.photo);
-      } else {
-        if (item.sex) {
-          return IDM.url.getModuleAssetsWebPath(
-            require(`../assets/default_girl.png`),
-            this.moduleObject
-          );
-        } else {
-          return IDM.url.getModuleAssetsWebPath(
-            require(`../assets/default_boy.png`),
-            this.moduleObject
-          );
-        }
-      }
+    deleteAgenda(item) {
+      let that = this;
+      this.$confirm({
+        title: '提示',
+        content: '删除此日程，是否确认？',
+        okText: '是',
+        okType: 'danger',
+        cancelText: '否',
+        onOk() {
+          that.$emit('handleDeleteData',item)
+        },
+        onCancel() {
+          console.log('Cancel');
+        },
+      });
     },
     convertAttrToStyleObject() {
       var styleObject = {};
@@ -121,13 +120,8 @@ export default {
       var styleObjectCell = {};
       var styleObjectBody = {};
       var styleObjectBodyRow = {};
-      if (
-        this.propData.stripe &&
-        this.propData.bgColorStripe &&
-        this.propData.bgColorStripe.hex8
-      ) {
-        styleObjectBodyRow["background-color"] =
-          this.propData.bgColorStripe.hex8;
+      if ( this.propData.stripe && this.propData.bgColorStripe && this.propData.bgColorStripe.hex8 ) {
+        styleObjectBodyRow["background-color"] = this.propData.bgColorStripe.hex8;
       }
       for (const key in this.propData) {
         if (this.propData.hasOwnProperty.call(this.propData, key)) {
@@ -173,11 +167,7 @@ export default {
         this.moduleObject.id + " .AgendaTableVertical_app .table .table_body",
         styleObjectBody
       );
-      window.IDM.setStyleToPageHead(
-        this.moduleObject.id +
-          " .AgendaTableVertical_app .table .table_body .row:nth-child(2n)",
-        styleObjectBodyRow
-      );
+      window.IDM.setStyleToPageHead( this.moduleObject.id + " .table .table_body .row:nth-child(2n)", styleObjectBodyRow );
     },
     getStyleDataCancel(item) {
       var styleObject = {};
@@ -192,7 +182,7 @@ export default {
 <style lang="scss" scoped>
 .LeaderActiveEdit_app {
   height: calc(100% - 120px);
-  padding-bottom: 45px;
+  padding-bottom: 25px;
   .week_table{
     .table_body_row{
       background: #FFFCF2;
@@ -256,6 +246,10 @@ export default {
           }
           .agenda_block{
             .agenda_item{
+              margin-bottom: 3px;
+              &:last-child{
+                margin-bottom: 0;
+              }
               .leader{
                 margin-right: 5px;
                 color: #333333;
@@ -296,5 +290,9 @@ export default {
     border: 1px solid #e6e6e6;
     border-top: none;
   }
+}
+.LeaderActiveEdit_app_no_filter{
+  height: calc(100% - 80px);
+  margin-top: 30px;
 }
 </style>
