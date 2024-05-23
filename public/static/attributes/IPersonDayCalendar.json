@@ -61,6 +61,66 @@
               ]
             },
             {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "日期选择",
+              "desc":"是否显示日期选择功能",
+              "bindKey": "showDatePickerFilter",
+              "default": false,
+              "display": "@[showFilterContent]",
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "周选择器",
+              "desc":"是否显示周选择功能",
+              "bindKey": "showWeekPickerFilter",
+              "default": false,
+              "display": "@[showFilterContent]",
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
+              "type": "radio",
+              "styleType": "radio",
+              "layoutType": "inline",
+              "text": "月选择器",
+              "desc":"是否显示月选择功能",
+              "bindKey": "showMonthPickerFilter",
+              "default": false,
+              "display": "@[showFilterContent]",
+              "dictionary": [
+                  {
+                      "label": "是",
+                      "value": true
+                  },
+                  {
+                      "label": "否",
+                      "value": false
+                  }
+              ]
+            },
+            {
               "type": "inputNumber",
               "layoutType": "inline",
               "text": "开始年份",

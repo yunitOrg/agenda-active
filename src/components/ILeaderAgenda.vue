@@ -28,13 +28,16 @@ export default {
     return {
       moduleObject:{},
       propData:this.$root.propData.compositeAttr||{
-        calendarType: 'week',
-        agendaType: 'depart',
+        calendarType: 'day',
+        agendaType: 'person',
         showFilterContent: true,
-        showLeaderFilter: true,
+        showLeaderFilter: false,
         showDateRangeFilter: true,
         showDepartFilter: false,
-        showDeleteIcon: true
+        showDeleteIcon: true,
+        showDatePickerFilter: true,
+        showWeekPickerFilter: true,
+        showMonthPickerFilter: true
       },
       form_data: {},
       data_list: [],
@@ -68,9 +71,12 @@ export default {
       })
 
     },
-    refreshData() {
+    refreshData(isRefresh) {
+      console.log('触发关闭弹框操作');
       IDM.layer.closeAll();
-      this.initData()
+      if(isRefresh) {
+        this.initData()
+      }
     },
     updateHeadParams(params){
       console.log('更新头部组件参数',params)

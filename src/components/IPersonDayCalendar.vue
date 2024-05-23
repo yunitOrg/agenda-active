@@ -91,11 +91,19 @@ export default {
   created() {
     this.moduleObject = this.$root.moduleObject;
     this.convertAttrToStyleObject();
-    // this.getInitData()
   },
-  mounted() {},
+  mounted() {
+    window.$agendaActive = this;
+  },
   destroyed() {},
   methods:{
+    refreshData(isRefresh) {
+      console.log('触发关闭弹框操作');
+      IDM.layer.closeAll();
+      if(isRefresh) {
+        this.getInitData()
+      }
+    },
     updateHeadParams(params){
       console.log('更新头部组件参数',params)
       let form_data = params;
@@ -116,6 +124,7 @@ export default {
         sDate: this.form_data.day || ''
       }).then((res) => {
         if ( res.data.code == '200' ) {
+          this.successData = res.data.data;
           this.data_list = res.data.data.data;
         }
       }).catch((err) => {

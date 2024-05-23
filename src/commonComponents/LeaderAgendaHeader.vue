@@ -66,6 +66,26 @@
             </a-select>
           </div>
         </div>
+        <div v-if="propData.showDatePickerFilter" class="form_list flex_start">
+          <div class="label">日期：</div>
+          <div class="date_box">
+            <a-date-picker v-model="date_picker" placeholder="请选择日期" valueFormat="YYYY-MM-DD" @change="e => onChangeDate(e,'day')" style="width: 180px">
+            </a-date-picker>
+          </div>
+        </div>
+        <div v-if="propData.showWeekPickerFilter" class="form_list flex_start">
+          <div class="label">日期：</div>
+          <div class="date_box">
+            <a-week-picker v-model="week_picker" placeholder="请选择周" @change="e => onChangeDate(e,'week')" style="width: 180px" />
+          </div>
+        </div>
+        <div v-if="propData.showMonthPickerFilter" class="form_list flex_start">
+          <div class="label">日期：</div>
+          <div class="date_box">
+            <a-month-picker v-model="month_picker" placeholder="请选择月" @change="e => onChangeDate(e,'month')" valueFormat="YYYY-MM" style="width: 180px"/>
+          </div>
+        </div>
+
       </div>
       <div v-if="propData.operateList && propData.operateList.length" class="operation-btns">
         <span v-for="(item,index) in propData.operateList" @click="handleClickOperate(item,index)" :key="index" class="operation-btn" :style="getOperateStyle(item)">{{ item.buttonText }}</span>
@@ -116,13 +136,14 @@ export default {
       weeksInYear: "",
       // 搜索项
       // 领导列表
-      leaderList: [
-        {"leader_name":"周主任","leader_id":"231114221220422FXT0Knh7FhvCvR6K","showorder":1066},{"leader_name":"委副主任","leader_id":"231114221243Fqjt7j1rOJqQGUsde7H","showorder":1067},{"leader_name":"党委书记","leader_id":"2312261921039SvU9HAI0HLCttzOiey","showorder":1141},{"leader_name":"沈炜","leader_id":"2401081126075mvo1gqIhPtWXYlRWA8","showorder":1478},{"leader_name":"周亚明","leader_id":"240108112856LyQvmLAdNSfyWiWCiPN","showorder":1479},{"leader_name":"张艳萍","leader_id":"240108112917kbOVTpQKQnrq9RulR7c","showorder":1480},{"leader_name":"郑锦","leader_id":"240108112936XxW6coG35vqyydYcuIL","showorder":1481},{"leader_name":"闵辉","leader_id":"2401081129527X38a5NrRrvaVnC6THL","showorder":1482},{"leader_name":"孙真荣","leader_id":"240108113010kHeZZqbzEFJ4T6kISfz","showorder":1483},{"leader_name":"陈睦","leader_id":"240108113037e8zIkJBiqszquJvOTeA","showorder":1484},{"leader_name":"平辉","leader_id":"240108113058rrjEa74FJwg2tpas6xc","showorder":1485},{"leader_name":"王浩","leader_id":"240108135157jX5L7KAX1pE4FT57Apf","showorder":1486},{"leader_name":"胡章萍","leader_id":"2401081352372YEC7YNerDSMDO7VfuA","showorder":1487}
-      ],
+      leaderList: [],
       selected_leader: [],
       departList: [],
       selected_depart: [],
       print_date: [],
+      date_picker: '',
+      week_picker: '',
+      month_picker: ''
     };
   },
   watch: {
@@ -135,6 +156,29 @@ export default {
     this.sendHeadParams();
   },
   methods: {
+    onChangeDate(e,type) {
+      console.log(e);
+      if(type == 'week') {
+        if(!e) {
+          return
+        }
+        let weekList = [];
+        for(let i = 1;i < 8;i++) {
+          weekList.push({
+            date: moment(e).day(i).format('YYYY-MM-DD'),
+            monthAndDay: moment(e).day(i).format('MM月DD日')
+          })
+        }
+        this.weekList = JSON.parse(JSON.stringify(weekList));
+      } else if ( type == 'month' ) {
+        this.curYearAndMonth = e;
+      } else if ( type == 'day' ) {
+        this.curDate = IDM.dateFormat(e,'Y-m-d');
+        this.curMonthAndDay = IDM.dateFormat(e,'m月d日');
+        this.curYearAndMonth = IDM.dateFormat(e,'Y-m');
+      }
+      this.sendHeadParams()
+    },
     getOperateStyle(item) {
       let styleObject = {};
       if(item.font) {
@@ -173,6 +217,9 @@ export default {
      * 今天、本周切换
      */
     curDayWeekHandle(){
+      this.date_picker = '';
+      this.week_picker = '';
+      this.month_picker = '';
       this.initTime(moment());
       this.sendHeadParams();
     },
@@ -433,6 +480,9 @@ export default {
      * 日历切换
      */
     calendarToggle(type) {
+      this.date_picker = '';
+      this.week_picker = '';
+      this.month_picker = '';
       if (type === "left") {
         if (this.propData.calendarType == "day") {
           this.initTime(moment(this.curDate, "YYYY-MM-DD").subtract(1, "day"));
