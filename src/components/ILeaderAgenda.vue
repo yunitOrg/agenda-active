@@ -28,8 +28,8 @@ export default {
     return {
       moduleObject:{},
       propData:this.$root.propData.compositeAttr||{
-        calendarType: 'day',
-        agendaType: 'person',
+        calendarType: 'week',
+        agendaType: 'leader',
         showFilterContent: true,
         showLeaderFilter: false,
         showDateRangeFilter: true,
@@ -52,7 +52,7 @@ export default {
     this.initAttrToModule();
   },
   mounted() {
-    window.$agendaActive = this;
+    top.window.$$agendaActive = this;
   },
   destroyed() {},
   methods:{
@@ -276,24 +276,7 @@ export default {
         if(res && res.data && res.data.type == 'success') {
           that.successData = res.data.data;
           let data_list = res.data.data.data;
-          data_list&&data_list.length && data_list.forEach((item) => {
-            item['am'] = [];
-            item['pm'] = [];
-            item.data && item.data.length && item.data.forEach((item1) => {
-              if( item1.rcsd == 1 ) {
-                item1.time = item1.sdate_time;
-                item.am.push(item1)
-              } else if ( item.rcsd == 2 ) {
-                item1.time = item1.sdate_time;
-                item.pm.push(item1)
-              } else {
-                item1.time = item1.defaultTime;
-                item.am.push(item1)
-                item.pm.push(item1)
-              }
-            })
-          })
-          that.data_list = data_list;
+          that.data_list = that.makeDataFormat(data_list);
         }
       }).catch((err) => {
         console.log(err)
@@ -312,25 +295,7 @@ export default {
         if(res && res.data && res.data.type == 'success') {
           that.successData = res.data.data;
           let data_list = res.data.data.data;
-          data_list&&data_list.length && data_list.forEach((item) => {
-            item['am'] = [];
-            item['pm'] = [];
-            item.data && item.data.length && item.data.forEach((item1) => {
-              item1.rcnr = item1.bt;
-              if( item1.rcsd == 1 ) {
-                item1.time = item1.sdate_time;
-                item.am.push(item1)
-              } else if ( item.rcsd == 2 ) {
-                item1.time = item1.sdate_time;
-                item.pm.push(item1)
-              } else {
-                item1.time = item1.defaultTime;
-                item.am.push(item1)
-                item.pm.push(item1)
-              }
-            })
-          })
-          that.data_list = data_list;
+          that.data_list = that.makeDataFormat(data_list);
         }
       }).catch((err) => {
         console.log(err)
@@ -348,26 +313,36 @@ export default {
         if(res && res.data && res.data.type == 'success') {
           that.successData = res.data.data;
           let data_list = res.data.data.data;
-          data_list&&data_list.length && data_list.forEach((item) => {
-            item['am'] = [];
-            item['pm'] = [];
-            item.data && item.data.length && item.data.forEach((item1) => {
-              item1.time = item1.start_time;
-              if( item1.rcsd == 1 ) {
-                item.am.push(item1)
-              } else if ( item.rcsd == 3 ) {
-                item.am.push(item1)
-                item.pm.push(item1)
-              } else {
-                item.pm.push(item1)
-              }
-            })
-          })
-          that.data_list = data_list;
+          that.data_list = that.makeDataFormat(data_list);
         }
       }).catch((err) => {
         console.log(err)
       })
+    },
+    makeDataFormat(data_list) {
+      data_list&&data_list.length && data_list.forEach((item) => {
+        item['am'] = [];
+        item['pm'] = [];
+        item.data && item.data.length && item.data.forEach((item1) => {
+          if( item1.rcsd == 1 ) {
+            item1.time = IDM.dateFormat(item1.sdate,'H:i');
+            item.am.push(item1)
+          } else if ( item1.rcsd == 2 ) {
+            item1.time = IDM.dateFormat(item1.sdate,'H:i');
+            item.pm.push(item1)
+          } else {
+            item.am.push({
+              ...item1,
+              time: IDM.dateFormat(item1.sdate,'H:i')
+            })
+            item.pm.push({
+              ...item1,
+              time: item1.defaultTime
+            })
+          }
+        })
+      })
+      return data_list
     },
     /**
      * 通用的获取表达式匹配后的结果
@@ -419,6 +394,14 @@ export default {
      */
     receiveBroadcastMessage(object){
       console.log("组件收到消息",object)
+      // 配置了刷新KEY，消息类型是websocket，收到的消息对象有message并不为空
+      if(this.propData.messageRefreshKey && this.propData.messageRefreshKey.length && object.type === 'websocket' && object.message){
+        const messageData = typeof object.message === 'string' && JSON.parse(object.message) || object.message
+        const arr = this.propData.messageRefreshKey || [];
+        if(messageData.badgeType && arr.includes(messageData.badgeType)){
+          this.reload()
+        }
+      }
     },
     /**
      * 组件通信：发送消息的方法

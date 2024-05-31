@@ -738,11 +738,35 @@
           "desc": "点击？查看高级设置用法指南",
           "children": [
             {
-              "type": "dataSourceSelect",
+              "type": "select",
               "layoutType": "inline",
-              "text": "数据源",
-              "desc": "组件所需的数据源",
-              "bindKey": "dataSource"
+              "text": "刷新KEY",
+              "bindKey": "messageRefreshKey",
+              "desc": "根据组件接收到的消息KEY来刷新数据，可选择多个",
+              "default": "",
+              "placeholder": "请选择刷新KEY",
+              "multiple": true,
+              "ctrlAttrObject": {
+                  "mode": "tags"
+              },
+              "dictionary": [
+                  {
+                      "label": "info",
+                      "value": "info"
+                  },
+                  {
+                      "label": "inbox",
+                      "value": "inbox"
+                  }
+              ]
+            },
+            {
+              "type": "actionSelect",
+              "layoutType": "block",
+              "text": "日程点击自定义函数",
+              "bindKey": "agendaClickFunction",
+              "desc": "当点击按钮的时候会调用此函数，接收参数格式为{item,_this}",
+              "multiple": true
             }
           ]
       }

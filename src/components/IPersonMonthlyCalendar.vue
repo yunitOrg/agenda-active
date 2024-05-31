@@ -29,7 +29,7 @@
                 </div>
                 <div class="cell_body">
                   <template v-if="item[item1.value].data && item[item1.value].data.length">
-                    <div v-for="(item2,index2) in item[item1.value].data" class="agenda_item" :key="index2">
+                    <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.value].data" class="agenda_item" :key="index2">
                       <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.bt }}</span>
                       <span v-if="item2.start_time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.start_time }})</span>
                     </div>
@@ -230,10 +230,16 @@ export default {
     this.convertAttrToStyleObject();
   },
   mounted() {
-    window.$agendaActive = this;
+    top.window.$$agendaActive = this;
   },
   destroyed() {},
   methods:{
+    handleClickAgendaItem(item) {
+      this.propData.agendaClickFunction && this.propData.agendaClickFunction.length && IDM.invokeCustomFunctions.apply(this,[this.propData.agendaClickFunction,{
+        item: item,
+        _this: this
+      }])
+    },
     refreshData(isRefresh) {
       console.log('触发关闭弹框操作');
       IDM.layer.closeAll();
@@ -456,7 +462,6 @@ export default {
         return ''
       }
       let obj = LunarCalendar.solarToLunar(year,month,day)
-      console.log(obj);
       let result = obj.lunarMonthName + obj.lunarDayName
       return {
         value: result,

@@ -1,5 +1,5 @@
 <template>
-  <div class="LeaderActiveEdit_app" :class="propData.showFilterContent ? '' : 'LeaderActiveEdit_app_no_filter' ">
+  <div class="LeaderActiveEdit_app" :id="id" :class="propData.showFilterContent ? '' : 'LeaderActiveEdit_app_no_filter' ">
     <div class="table">
       <div class="table_header flex_between">
         <div v-for="(item,index) in header_list" :key="index" class="cell">
@@ -15,11 +15,11 @@
                 <div>{{ item[item1.key] }}</div>
               </div>
               <div class="agenda_block" v-else>
-                <div v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
+                <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
                   <span v-if="propData.agendaType != 'person'" class="leader">{{ item2.ld_text }}</span>
-                  <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ propData.agendaType != 'person' ? item2.rcnr : item2.bt }}</span>
-                  <span v-if="item2.time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.time }})</span>
-                  <SvgIcon @click.native="deleteAgenda(item2)" v-if="propData.showDeleteIcon" icon-class="delete"></SvgIcon>
+                  <span class="content" :class="getItemStatus(item2)">{{ item2.bt }}</span>
+                  <span v-if="item2.time" class="time" :class="getItemStatus(item2)">({{ item2.time }})</span>
+                  <SvgIcon @click.native.stop="deleteAgenda(item2)" v-if="propData.showDeleteIcon" icon-class="delete"></SvgIcon>
                 </div>
               </div>
             </div>
@@ -78,6 +78,7 @@ export default {
   },
   data() {
     return {
+      id: IDM.UUID(),
       header_list: [
         {
           name: '日期',
@@ -98,6 +99,21 @@ export default {
   created() {
   },
   methods: {
+    getItemStatus(item) {
+      if(item.jjcd == 1) {
+        return 'important'
+      } else if (item.jjcd== 2) {
+        return 'repeat'
+      } else {
+        return ''
+      }
+    },
+    handleClickAgendaItem(item) {
+      this.propData.agendaClickFunction && this.propData.agendaClickFunction.length && IDM.invokeCustomFunctions.apply(this,[this.propData.agendaClickFunction,{
+        item: item,
+        _this: this
+      }])
+    },
     deleteAgenda(item) {
       let that = this;
       this.$confirm({
@@ -123,6 +139,7 @@ export default {
       if ( this.propData.stripe && this.propData.bgColorStripe && this.propData.bgColorStripe.hex8 ) {
         styleObjectBodyRow["background-color"] = this.propData.bgColorStripe.hex8;
       }
+      console.log('styleObjectBodyRow',styleObjectBodyRow);
       for (const key in this.propData) {
         if (this.propData.hasOwnProperty.call(this.propData, key)) {
           const element = this.propData[key];
@@ -151,23 +168,23 @@ export default {
         }
       }
       window.IDM.setStyleToPageHead(
-        this.moduleObject.id + " .AgendaTableVertical_app .table",
+        this.id + " .table",
         styleObject
       );
       window.IDM.setStyleToPageHead(
-        this.moduleObject.id + " .AgendaTableVertical_app .table .table_header",
+        this.id + " .table .table_header",
         styleObjectHeader
       );
       window.IDM.setStyleToPageHead(
-        this.moduleObject.id +
-          " .AgendaTableVertical_app .table .table_header .cell",
+        this.id +
+          " .table .table_header .cell",
         styleObjectCell
       );
       window.IDM.setStyleToPageHead(
-        this.moduleObject.id + " .AgendaTableVertical_app .table .table_body",
+        this.id + " .table .table_body",
         styleObjectBody
       );
-      window.IDM.setStyleToPageHead( this.moduleObject.id + " .table .table_body .row:nth-child(2n)", styleObjectBodyRow );
+      window.IDM.setStyleToPageHead( this.id + " .table .table_body .row:nth-child(2n)", styleObjectBodyRow );
     },
     getStyleDataCancel(item) {
       var styleObject = {};
@@ -264,16 +281,15 @@ export default {
               .important{
                 color: #FFA500;
               }
+              .repeat{
+                color: #E30000;
+              }
               .svg-icon{
                 margin-left: 30px;
                 cursor: pointer;
               }
             }
           }
-        }
-        .day_active_block{
-          
-          background: white;
         }
       }
       .note{

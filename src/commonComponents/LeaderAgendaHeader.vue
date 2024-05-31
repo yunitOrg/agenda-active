@@ -50,12 +50,6 @@
             </a-select>
           </div>
         </div>
-        <div v-if="propData.showDateRangeFilter" class="form_list flex_start">
-          <div class="label">打印日期：</div>
-          <div class="date_box">
-            <a-range-picker v-model="print_date" @change="onChangePrintDate" valueFormat="YYYY-MM-DD" :placeholder="['开始日期', '结束日期']" style="width: 220px" />
-          </div>
-        </div>
         <div v-if="propData.showDepartFilter" class="form_list flex_start">
           <div class="label">处室：</div>
           <div class="select_box">
@@ -85,7 +79,12 @@
             <a-month-picker v-model="month_picker" placeholder="请选择月" @change="e => onChangeDate(e,'month')" valueFormat="YYYY-MM" style="width: 180px"/>
           </div>
         </div>
-
+        <div v-if="propData.showDateRangeFilter" class="form_list flex_start">
+          <div class="label">打印日期：</div>
+          <div class="date_box">
+            <a-range-picker v-model="print_date" @change="onChangePrintDate" valueFormat="YYYY-MM-DD" :placeholder="['开始日期', '结束日期']" style="width: 220px" />
+          </div>
+        </div>
       </div>
       <div v-if="propData.operateList && propData.operateList.length" class="operation-btns">
         <span v-for="(item,index) in propData.operateList" @click="handleClickOperate(item,index)" :key="index" class="operation-btn" :style="getOperateStyle(item)">{{ item.buttonText }}</span>
@@ -162,14 +161,7 @@ export default {
         if(!e) {
           return
         }
-        let weekList = [];
-        for(let i = 1;i < 8;i++) {
-          weekList.push({
-            date: moment(e).day(i).format('YYYY-MM-DD'),
-            monthAndDay: moment(e).day(i).format('MM月DD日')
-          })
-        }
-        this.weekList = JSON.parse(JSON.stringify(weekList));
+        this.initTime(e)
       } else if ( type == 'month' ) {
         this.curYearAndMonth = e;
       } else if ( type == 'day' ) {
