@@ -4,7 +4,7 @@
       <LeaderAgendaHeader :ref="moduleObject.id" :moduleObject="moduleObject" :propData="propData" @updateHeadParams="updateHeadParams" @exportData="exportData" >
       </LeaderAgendaHeader>
       <template>
-        <LeaderAgendaTable @handleDeleteData="handleDeleteData" :propData="propData" :data_list_table="data_list" :remark="remark"></LeaderAgendaTable>
+        <LeaderAgendaTable @handleDeleteData="handleDeleteData" @handleAddData="handleAddData" :propData="propData" :data_list_table="data_list" :remark="remark"></LeaderAgendaTable>
         <LeaderAgendaFooter :isPreview="isPreview" :setting_data="setting_data" :propData="propData"></LeaderAgendaFooter>
       </template>
     </div>
@@ -56,6 +56,12 @@ export default {
   },
   destroyed() {},
   methods:{
+    handleAddData(item) {
+      this.propData.addAgendaCellFunction&&this.propData.addAgendaCellFunction.length&&IDM.invokeCustomFunctions.apply(this,[this.propData.addAgendaCellFunction,{
+        item,
+        _this: this
+      }])
+    },
     handleDeleteData(item) {
       IDM.http.get('/ctrl/scheduleEducation/deleteSchedule',{
         pk: item.id

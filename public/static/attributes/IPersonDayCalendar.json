@@ -688,6 +688,14 @@
               "bindKey": "agendaClickFunction",
               "desc": "当点击按钮的时候会调用此函数，接收参数格式为{item,_this}",
               "multiple": true
+            },
+            {
+              "type": "actionSelect",
+              "layoutType": "block",
+              "text": "单元格添加日程自定义函数",
+              "bindKey": "addAgendaCellFunction",
+              "desc": "当点击按钮的时候会调用此函数，接收参数格式为{item,_this}",
+              "multiple": true
             }
           ]
       }

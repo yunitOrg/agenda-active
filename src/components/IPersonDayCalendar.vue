@@ -17,10 +17,13 @@
                   {{ item[item1.value] }}
                 </template>
                 <template v-else>
-                  <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.value]" class="agenda_item" :key="index2">
+                  <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.value]" class="agenda_item pointer" :key="index2">
                     <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.bt }}</span>
                     <span v-if="item2.start_time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.start_time }})</span>
                   </div>
+                  <!-- <div @click="addAgendaItem(item)" class="agenda_item_add">
+                    <SvgIcon icon-class="add"></SvgIcon>
+                  </div> -->
                 </template>
               </div>
             </div>
@@ -50,8 +53,6 @@ export default {
     return {
       moduleObject:{},
       propData:this.$root.propData.compositeAttr||{
-        startYear: 2000,
-        endYear: 2030,
         showFilterContent: false,
         calendarType: 'day'
       },
@@ -97,6 +98,23 @@ export default {
   },
   destroyed() {},
   methods:{
+    addAgendaItem(item) {
+      let dayType, dateStart, dateEnd;
+      let time = parseInt(item.date);
+      dateStart = this.form_data.day + ' ' + item.date + ':00';
+      dateEnd = this.form_data.day + ' ' + item.date + ':59';
+      if(time > 11) {
+        dayType = 2;
+      } else {
+        dayType = 1;
+      }
+      this.propData.addAgendaCellFunction && this.propData.addAgendaCellFunction.length && IDM.invokeCustomFunctions.apply(this,[this.propData.addAgendaCellFunction,{
+        dayType,
+        dateStart,
+        dateEnd,
+        _this: this
+      }])
+    },
     handleClickAgendaItem(item) {
       this.propData.agendaClickFunction && this.propData.agendaClickFunction.length && IDM.invokeCustomFunctions.apply(this,[this.propData.agendaClickFunction,{
         item: item,

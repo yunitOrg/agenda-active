@@ -16,10 +16,13 @@
               </div>
               <div class="agenda_block" v-else>
                 <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
-                  <span v-if="propData.agendaType != 'person'" class="leader">{{ item2.ld_text }}</span>
-                  <span class="content" :class="getItemStatus(item2)">{{ item2.bt }}</span>
-                  <span v-if="item2.time" class="time" :class="getItemStatus(item2)">({{ item2.time }})</span>
+                  <span v-if="propData.agendaType != 'person'" class="leader pointer">{{ item2.ld_text }}</span>
+                  <span class="content pointer" :class="getItemStatus(item2)">{{ item2.bt }}</span>
+                  <span v-if="item2.time" class="time pointer" :class="getItemStatus(item2)">({{ item2.time }})</span>
                   <SvgIcon @click.native.stop="deleteAgenda(item2)" v-if="propData.showDeleteIcon" icon-class="delete"></SvgIcon>
+                </div>
+                <div v-if="item.date != '未排期'" @click="addAgendaItem(item,item1)" class="agenda_item_add">
+                  <SvgIcon icon-class="add"></SvgIcon>
                 </div>
               </div>
             </div>
@@ -99,6 +102,25 @@ export default {
   created() {
   },
   methods: {
+    addAgendaItem(item,item1) {
+      console.log(item);
+      console.log(item1);
+      let dayType, dateStart, dateEnd;
+      if(item1.key == 'am') {
+        dayType = '1';
+        dateStart = item.date + ' ' + '09:00';
+        dateEnd = item.date + ' ' + '09:30'
+      } else {
+        dayType = '2';
+        dateStart = item.date + ' ' + '13:30';
+        dateEnd = item.date + ' ' + '14:00'
+      }
+      this.$emit('handleAddData',{
+        dayType,
+        dateStart,
+        dateEnd
+      })
+    },
     getItemStatus(item) {
       if(item.jjcd == 1) {
         return 'important'
@@ -244,6 +266,7 @@ export default {
         border-right: 1px solid rgba(230, 230, 230, 1);
         .cell {
           width: 100%;
+          position: relative;
           flex-grow: 2;
           flex-shrink: 1;
           box-sizing: border-box;
@@ -289,6 +312,12 @@ export default {
                 cursor: pointer;
               }
             }
+          }
+          .agenda_item_add{
+            position: absolute;
+            cursor: pointer;
+            right: 5px;
+            bottom: 5px;
           }
         }
       }

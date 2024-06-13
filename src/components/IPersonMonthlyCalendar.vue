@@ -30,8 +30,8 @@
                 <div class="cell_body">
                   <template v-if="item[item1.value].data && item[item1.value].data.length">
                     <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.value].data" class="agenda_item" :key="index2">
-                      <span class="content" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.bt }}</span>
-                      <span v-if="item2.start_time" class="time" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.start_time }})</span>
+                      <span class="content pointer" :class="item2.jjcd == 1 ? 'important' : ''">{{ item2.bt }}</span>
+                      <span v-if="item2.start_time" class="time pointer" :class="item2.jjcd == 1 ? 'important' : ''">({{ item2.start_time }})</span>
                     </div>
                   </template>
                 </div>
@@ -56,7 +56,7 @@ export default {
   name: 'IPersonMonthlyCalendar',
   components:{
     LeaderAgendaHeader,
-    LeaderAgendaFooter
+    LeaderAgendaFooter,
   },
   mixins: [vueScroll],
   data(){
@@ -234,6 +234,9 @@ export default {
   },
   destroyed() {},
   methods:{
+    addAgendaItem(item) {
+      console.log(item);
+    },
     handleClickAgendaItem(item) {
       this.propData.agendaClickFunction && this.propData.agendaClickFunction.length && IDM.invokeCustomFunctions.apply(this,[this.propData.agendaClickFunction,{
         item: item,
@@ -839,6 +842,7 @@ export default {
         }
         .cell{
           width: 14.2857%;
+          position: relative;
           flex-grow: 0;
           flex-shrink: 0;
           min-height: 130px;
@@ -950,6 +954,12 @@ export default {
               margin-left: 30px;
               cursor: pointer;
             }
+          }
+          .agenda_item_add{
+            position: absolute;
+            cursor: pointer;
+            right: 5px;
+            bottom: 5px;
           }
         }
         .isCurrentMonth{
