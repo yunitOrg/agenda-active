@@ -17,7 +17,7 @@
               <div class="agenda_block" v-else>
                 <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
                   <span v-if="propData.agendaType != 'person'" class="leader pointer">
-                    {{ `${item2.ld_text}${propData.agendaType == 'depart' && item2.cxry ? (',' + item2.cxry) : ''}` }}
+                    {{ `${item2.ld_text}${item2.ld_text && propData.agendaType == 'depart' && item2.cxry ? ',' : ''}${propData.agendaType == 'depart' && item2.cxry ? item2.cxry : ''}` }}
                   </span>
                   <span class="content pointer" :class="getItemStatus(item2)">{{ item2.bt }}</span>
                   <span v-if="item2.time" class="time pointer" :class="getItemStatus(item2)">({{ item2.time }})</span>
