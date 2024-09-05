@@ -19,7 +19,7 @@
     </div>
     <div class="agenda-header-main-operation">
       <div class="operation-search flex_start">
-        
+        <a-week-picker placeholder="选择开始周" @change="onChangeDatePicker" />
       </div>
       <div v-if="propData.operateList && propData.operateList.length" class="operation-btns">
         <span v-for="(item,index) in propData.operateList" @click="handleClickOperate(item,index)" :key="index" class="operation-btn" :style="getOperateStyle(item)">{{ item.buttonText }}</span>
@@ -29,7 +29,6 @@
 </template>
 <script>
 import locale from 'ant-design-vue/es/date-picker/locale/zh_CN';
-
 import moment from 'moment';
 import 'moment/locale/zh-cn';
 moment.locale('zh-cn');
@@ -85,6 +84,15 @@ export default {
     this.sendHeadParams();
   },
   methods: {
+    onChangeDatePicker(date) {
+      console.log(date)
+      if(date) {
+        this.initTime(moment(date._d))
+      } else {
+        this.initTime(moment());
+      }
+      this.sendHeadParams();
+    },
     getOperateStyle(item) {
       let styleObject = {};
       if(item.font) {
