@@ -63,7 +63,7 @@ export default {
       }])
     },
     handleDeleteData(item) {
-      IDM.http.get('/ctrl/scheduleEducation/deleteSchedule',{
+      IDM.http.get(this.propData.deleteInterface || 'ctrl/scheduleEducation/deleteSchedule',{
         pk: item.id
       }).then((res) => {
         if(res && res.data && res.data.type == 'success') {
@@ -97,7 +97,7 @@ export default {
       let startDate = days_arr[0];
       let endDate = days_arr[days_arr.length - 1];
       let fileName = `电子周表（${startDate}-${endDate}）.xls`;
-      IDM.http.post('/ctrl/sfzyjzxcustom/dzzbExport',{
+      IDM.http.post(this.propData.exportInterface || 'ctrl/sfzyjzxcustom/dzzbExport',{
         startTime: startDate,
         endTime: endDate,
       },{
@@ -274,7 +274,7 @@ export default {
       let startDate = days_arr[0];
       let endDate = days_arr[days_arr.length - 1];
       let that = this;
-      IDM.http.get('/ctrl/scheduleEducation/queryLeaderData',{
+      IDM.http.get(this.propData.leaderInterface || 'ctrl/scheduleEducation/queryLeaderData',{
         sDate: startDate,
         eDate: endDate,
         leaderId: this.form_data.leaderId,
@@ -293,7 +293,7 @@ export default {
       let startDate = days_arr[0];
       let endDate = days_arr[days_arr.length - 1];
       let that = this;
-      IDM.http.get('/ctrl/scheduleEducation/queryDeptData',{
+      IDM.http.get(this.propData.departInterface || 'ctrl/scheduleEducation/queryDeptData',{
         sDate: startDate,
         eDate: endDate,
         deptId: this.form_data.deptId
@@ -312,7 +312,7 @@ export default {
       let startDate = days_arr[0];
       let endDate = days_arr[days_arr.length - 1];
       let that = this;
-      IDM.http.get('/ctrl/scheduleEducation/queryPersonDataByWeek',{
+      IDM.http.get(this.propData.personInterface || 'ctrl/scheduleEducation/queryPersonDataByWeek',{
         sDate: startDate,
         eDate: endDate,
       }).then((res) => {

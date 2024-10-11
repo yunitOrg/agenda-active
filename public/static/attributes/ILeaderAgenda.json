@@ -722,18 +722,60 @@
         "desc": "点击？查看高级设置用法指南",
         "children":[
           {
-            "type": "dataSourceSelect",
+            "type": "input",
             "layoutType": "inline",
-            "text": "数据源",
-            "bindKey": "dataSource"
+            "text": "领导日程数据接口地址",
+            "bindKey": "leaderInterface",
+            "default": "ctrl/scheduleEducation/queryLeaderData"
           },
           {
-            "type": "actionSelect",
-            "layoutType": "block",
-            "text": "请求成功自定义函数",
-            "bindKey": "dataSourceSuccessFunction",
-            "desc": "数据源成功获取数据后执行的自定义函数",
-            "multiple": false
+            "type": "input",
+            "layoutType": "inline",
+            "text": "部门日程数据接口地址",
+            "bindKey": "departInterface",
+            "default": "ctrl/scheduleEducation/queryDeptData"
+          },
+          {
+            "type": "input",
+            "layoutType": "inline",
+            "text": "个人日程数据接口地址",
+            "bindKey": "personInterface",
+            "default": "ctrl/scheduleEducation/queryPersonDataByWeek"
+          },
+          {
+            "type": "input",
+            "layoutType": "inline",
+            "text": "删除日程接口地址",
+            "bindKey": "deleteInterface",
+            "default": "ctrl/scheduleEducation/deleteSchedule"
+          },
+          {
+            "type": "input",
+            "layoutType": "inline",
+            "text": "导出日程接口地址",
+            "bindKey": "exportInterface",
+            "default": "ctrl/sfzyjzxcustom/dzzbExport"
+          },
+          {
+            "type": "input",
+            "layoutType": "inline",
+            "text": "领导列表数据接口",
+            "bindKey": "leaderListInterface",
+            "default": "ctrl/scheduleEducation/queryLeaderByUnit"
+          },
+          {
+            "type": "input",
+            "layoutType": "inline",
+            "text": "部门列表数据接口",
+            "bindKey": "departListInterface",
+            "default": "ctrl/scheduleEducation/queryDeptByUnit"
+          },
+          {
+            "type": "input",
+            "layoutType": "inline",
+            "text": "发布数据接口",
+            "bindKey": "publicInterface",
+            "default": "ctrl/leaderScheduleApi/batchPush"
           }
         ]
       },

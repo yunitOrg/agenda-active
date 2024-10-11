@@ -9,25 +9,29 @@
       <div v-if="data_list_table && data_list_table.length" class="table_body">
         <vue-scroll :ops="scrollOps">
           <div v-for="(item,index) in data_list_table" :key="index" class="row table_body_row flex_between">
-            <div v-for="(item1,index1) in header_list" :key="index1" class="cell">
-              <div class="day_active_block" v-if="item1.key == 'date'">
-                <div>{{ week_number[index] }}</div>
-                <div>{{ item[item1.key] }}</div>
-              </div>
-              <div class="agenda_block" v-else>
-                <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
-                  <span v-if="propData.agendaType != 'person'" class="leader pointer">
-                    {{ `${item2.ld_text}${item2.ld_text && propData.agendaType == 'depart' && item2.cxry ? ',' : ''}${propData.agendaType == 'depart' && item2.cxry ? item2.cxry : ''}` }}
-                  </span>
-                  <span class="content pointer" :class="getItemStatus(item2)">{{ item2.bt }}</span>
-                  <span v-if="item2.time" class="time pointer" :class="getItemStatus(item2)">({{ item2.time }})</span>
-                  <SvgIcon @click.native.stop="deleteAgenda(item2)" v-if="propData.showDeleteIcon" icon-class="delete"></SvgIcon>
+            <template v-for="(item1,index1) in header_list" >
+              <!-- 未排期不区分上下午 -->
+              <div v-if="!(item.date == '未排期' && item1.name=='下午')"  class="cell" :key="index1">
+                <div class="day_active_block" v-if="item1.key == 'date'">
+                  <div>{{ week_number[index] }}</div>
+                  <div v-if="today == item[item1.key]" style="color: red;">{{ item[item1.key]  }} <br> (今天)</div>
+                  <div v-else>{{ item[item1.key] }}</div>
                 </div>
-                <div v-if="item.date != '未排期'" @click="addAgendaItem(item,item1)" class="agenda_item_add">
-                  <SvgIcon icon-class="add"></SvgIcon>
+                <div  v-else class="agenda_block">
+                  <div @click="handleClickAgendaItem(item2)" v-for="(item2,index2) in item[item1.key]" class="agenda_item" :key="index2">
+                    <span v-if="propData.agendaType != 'person'" class="leader pointer">
+                      {{ `${item2.ld_text}${item2.ld_text && propData.agendaType == 'depart' && item2.cxry ? ',' : ''}${propData.agendaType == 'depart' && item2.cxry ? item2.cxry : ''}` }}
+                    </span>
+                    <span class="content pointer" :class="getItemStatus(item2)">{{ item2.bt }}</span>
+                    <span v-if="item2.time && item.date != '未排期'" class="time pointer" :class="getItemStatus(item2)">({{ item2.time }})</span>
+                    <SvgIcon @click.native.stop="deleteAgenda(item2)" v-if="propData.showDeleteIcon" icon-class="delete"></SvgIcon>
+                  </div>
+                  <div v-if="item.date != '未排期'" @click="addAgendaItem(item,item1)" class="agenda_item_add">
+                    <SvgIcon icon-class="add"></SvgIcon>
+                  </div>
                 </div>
               </div>
-            </div>
+            </template>
           </div>
         </vue-scroll>
       </div>
@@ -39,6 +43,7 @@
   </div>
 </template>
 <script>
+import moment from 'moment';
 import SvgIcon from '../icons/SvgIcon.vue';
 
 import mixins from "@/mixins/index.js";
@@ -99,6 +104,7 @@ export default {
         }
       ],
       week_number: ['星期一','星期二','星期三','星期四','星期五','星期六','星期日'],
+      today:moment().format("YYYY-MM-DD")
     };
   },
   created() {

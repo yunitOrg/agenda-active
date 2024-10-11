@@ -274,7 +274,7 @@ export default {
     handlePublic() {
       IDM.layer.confirm('确认发布？', {icon: 3, title:'提示'}, (index)=>{
         IDM.http
-        .get("/ctrl/leaderScheduleApi/batchPush", {
+        .get(this.propData.publicInterface || 'ctrl/leaderScheduleApi/batchPush', {
           startDate:
             this.timeViewType === "day" ? this.curDate : this.weekList[0].date,
           endDate:
@@ -306,7 +306,7 @@ export default {
       if((!this.propData.showFilterContent) || !this.propData.showLeaderFilter) {
         return
       }
-      IDM.http .get("/ctrl/scheduleEducation/queryLeaderByUnit")
+      IDM.http .get(this.propData.leaderListInterface || 'ctrl/scheduleEducation/queryLeaderByUnit')
         .done((d) => {
           if (d.code == "200" && d.data) {
             this.leaderList = d.data;
@@ -320,7 +320,7 @@ export default {
       if((!this.propData.showFilterContent) || !this.propData.showDepartFilter) {
         return
       }
-      IDM.http .get("/ctrl/scheduleEducation/queryDeptByUnit")
+      IDM.http .get(this.propData.departListInterface || 'ctrl/scheduleEducation/queryDeptByUnit')
         .done((d) => {
           if (d.code == "200" && d.data) {
             this.departList = d.data;
