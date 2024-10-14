@@ -330,7 +330,7 @@ export default {
         item['am'] = [];
         item['pm'] = [];
         item.data && item.data.length && item.data.forEach((item1) => {
-          if( item1.rcsd == 1 ) {
+          if( item1.rcsd == 1  || item.date=='未排期') {
             item1.time = IDM.dateFormat(item1.sdate,'H:i');
             item.am.push(item1)
           } else if ( item1.rcsd == 2 ) {
